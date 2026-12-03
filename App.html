@@ -121,6 +121,8 @@ th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:10p
 td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
 #a-rows tr{cursor:pointer}#a-rows tr:hover{background:var(--surf)}
 #a-rows tr.sel{background:#f4f4f5}
+.hist{list-style:none;margin:8px 0 0;padding:0;font-size:13px;color:var(--muted)}.hist li{padding:4px 0;border-top:1px solid var(--line)}.hist b{color:var(--ink);font-weight:600}
+.shop{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}.shop.warn{background:#fffbeb;border-color:#fde68a}
 .pill{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:#f4f4f5}
 .p-Draft{color:#52525b}.p-Submitted{background:#dbeafe;color:#1e40af}.p-Changes{background:#fef3c7;color:#92400e}
 .p-Approved{background:#e0e7ff;color:#3730a3}.p-Engraving{background:#fae8ff;color:#86198f}.p-Ready{background:#dcfce7;color:#166534}.p-Completed{background:#18181b;color:#fff}
@@ -162,6 +164,7 @@ td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
         <div class="field"><label class="f" for="s-name">Your name <span class="hint">· first visit only</span></label><input id="s-name" type="text" autocomplete="name"></div>
         <button class="btn" type="submit" id="s-go">Start designing</button>
         <div class="err" id="s-err" role="alert"></div>
+        <p class="hint" style="margin:12px 0 0">We only use your phone number to find your order and contact you about your engraving.</p>
       </form>
       <ol class="how">
         <li><span><b>Pick a design</b> from our engraving templates, or upload your own.</span></li>
@@ -241,7 +244,7 @@ td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
     <div class="row"><button class="btn ghost small" id="a-ref" type="button">Refresh</button><button class="btn ghost small" id="a-out" type="button">Log out</button></div>
   </div>
   <div id="a-orders">
-    <div class="row" style="justify-content:space-between;margin-bottom:12px"><h1 style="margin:0">Engraving orders</h1><input id="a-q" type="text" placeholder="Search order, name, text…" style="max-width:280px"></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px"><h1 style="margin:0">Engraving orders</h1><div class="row" style="gap:8px"><input id="a-q" type="text" placeholder="Search order, name, text…" style="max-width:280px"><button class="btn ghost small" id="a-csv" type="button">Export CSV</button></div></div>
     <div class="kpis" id="kpis"></div>
     <div class="adm">
       <div class="tbl"><table class="stack"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Status</th><th>Updated</th></tr></thead><tbody id="a-rows"></tbody></table></div>
@@ -250,6 +253,15 @@ td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
   </div>
   <div id="a-set" class="hidden">
     <h1>Settings</h1>
+    <div class="card" style="max-width:460px;margin-bottom:16px"><h2>Email notifications</h2>
+      <form id="f-prefs">
+        <div class="field"><label class="f" for="p-to">Send new designs to <span class="hint">· separate several with commas</span></label><input id="p-to" type="text" placeholder="engravings@mycstores.com"></div>
+        <label class="ck"><input type="checkbox" id="p-cust">Email customers a confirmation when they submit, and when you change their status (if they gave an email)</label>
+        <div class="row" style="margin-top:12px"><button class="btn" type="submit" id="p-go">Save</button><span class="hint" id="p-st"></span></div>
+        <div class="err" id="p-err"></div>
+      </form>
+    </div>
+    <div class="card" style="max-width:460px;margin-bottom:16px"><h2>Shopify order check</h2><p class="hint" id="p-shop" style="margin:0">Loading…</p></div>
     <div class="card" style="max-width:460px"><h2>Change admin code</h2>
       <p class="hint" style="margin:0 0 14px">Everyone who opens the admin panel will need the new code. Anyone already signed in on another device will be signed out the next time they refresh.</p>
       <form id="f-key" autocomplete="off">
@@ -463,25 +475,33 @@ const mock=(()=>{
   const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
   const norm=o=>String(o||'').replace(/[#\s]/g,'').toUpperCase().slice(0,20);
   const l4=p=>String(p||'').replace(/\D/g,'').slice(-4);
+  const dg=p=>String(p||'').replace(/\D/g,''),pm=(a,b)=>{a=dg(a);b=dg(b);if(b.length<7||!a)return false;const n=Math.min(7,a.length);return a.slice(-n)===b.slice(-n)};
+  const hist=(s,what,by)=>{s.history=(s.history||[]).concat([{at:now(),what,by}]).slice(-50)};
+  const KP='myc_engrave_demo_prefs';
   const pub=s=>{const o=JSON.parse(JSON.stringify(s));if(o.status!=='Changes requested')o.adminNotes='';return o};
   const now=()=>new Date().toISOString();
   const KK='myc_engrave_demo_key',adm=k=>{if(k!==(localStorage.getItem(KK)||'demo'))throw new Error('Wrong admin passcode.')};
   return{
     getConfig:()=>Object.assign({url:location.origin+location.pathname},load(KS,{settings:{},custom:[]})),
     openSession(order,phone,name){order=norm(order);if(!order)throw new Error('Please enter your order number.');
-      if(l4(phone).length<4)throw new Error('Please enter the phone number used on your order.');
+      if(dg(phone).length<7)throw new Error('Please enter the full phone number used on your order.');
       const db=load(K,{});let s=db[order];
-      if(s){if(l4(s.phone)!==l4(phone))throw new Error('That phone number does not match this order. Message us on WhatsApp if you need help.');return pub(s)}
-      s={order,name:name||'',phone,email:'',status:'Draft',items:[],notes:'',adminNotes:'',created:now(),updated:now(),submitted:''};db[order]=s;store(K,db);return pub(s)},
+      if(s){if(!pm(s.phone,phone))throw new Error('That phone number does not match this order. Message us on WhatsApp if you need help.');return pub(s)}
+      s={order,name:name||'',phone,email:'',status:'Draft',items:[],notes:'',adminNotes:'',created:now(),updated:now(),submitted:''};hist(s,'Session started','customer');db[order]=s;store(K,db);return pub(s)},
     saveSession(order,phone,p,submit){const db=load(K,{});const s=db[norm(order)];if(!s)throw new Error('Session not found.');
-      if(l4(s.phone)!==l4(phone))throw new Error('Phone number does not match this order.');
+      if(!pm(s.phone,phone))throw new Error('Phone number does not match this order.');
+      if(p.email&&!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(p.email))throw new Error('Please check your email address.');
       if(LOCKED.includes(s.status))throw new Error('This order is already '+s.status.toLowerCase()+' and can no longer be edited. Please message us on WhatsApp.');
       Object.assign(s,{name:p.name||s.name,email:p.email||'',items:p.items||[],notes:p.notes||'',updated:now()});
-      if(submit){s.status='Submitted';s.submitted=now()}store(K,db);return pub(s)},
+      if(submit){hist(s,s.status==='Submitted'?'Design re-submitted':'Design submitted','customer');s.status='Submitted';s.submitted=now()}store(K,db);return pub(s)},
     uploadArt(order,phone,name,dataUrl){return{url:'',name}},
     adminList(k){adm(k);return Object.values(load(K,{})).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''))},
     adminUpdate(k,order,patch){adm(k);const db=load(K,{});const s=db[norm(order)];if(!s)throw new Error('Order not found.');
-      if(patch.status!=null)s.status=patch.status;if(patch.adminNotes!=null)s.adminNotes=patch.adminNotes;s.updated=now();store(K,db);return s},
+      if(patch.status!=null&&patch.status!==s.status){hist(s,'Status: '+s.status+' → '+patch.status,'admin');s.status=patch.status}
+      if(patch.adminNotes!=null&&patch.adminNotes!==s.adminNotes){hist(s,'Admin notes updated','admin');s.adminNotes=patch.adminNotes}s.updated=now();store(K,db);return Object.assign({},s,{emailed:false})},
+    adminGetPrefs(k){adm(k);return Object.assign({notifyEmail:'engravings@mycstores.com',emailCustomers:true},load(KP,{}),{shopify:false,mailQuota:null})},
+    adminSavePrefs(k,p){adm(k);const list=String(p.notifyEmail||'').split(/[,;\s]+/).filter(Boolean);list.forEach(e=>{if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(e))throw new Error('"'+e+'" is not a valid email address.')});
+      store(KP,{notifyEmail:list.join(','),emailCustomers:p.emailCustomers!==false});return this.adminGetPrefs(k)},
     adminDelete(k,order){adm(k);const db=load(K,{});delete db[norm(order)];store(K,db);return true},
     adminSaveSettings(k,s){adm(k);const c=load(KS,{settings:{},custom:[]});c.settings={tpl:s.tpl||{},pos:s.pos||{}};store(KS,c);return c.settings},
     adminSaveTemplate(k,t){adm(k);const c=load(KS,{settings:{},custom:[]});t=Object.assign({},t,{id:t.id||'c'+Date.now().toString(36)});
@@ -492,7 +512,9 @@ const mock=(()=>{
   };
 })();
 function call(fn,...a){
-  if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error(e&&e.message||e)))[fn](...a));
+  if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>{let m=String(e&&e.message||e||'');
+    if(/NetworkError|network|Failed to fetch|timed? ?out|Exception: Service invoked too many times|^\s*$/i.test(m))m='Connection problem. Check your internet and try again.';
+    else m=m.replace(/^(Exception|Error):\s*/,'');rej(new Error(m))})[fn](...a));
   return new Promise((res,rej)=>setTimeout(()=>{try{res(mock[fn](...a))}catch(e){rej(e)}},120));
 }
 
@@ -569,14 +591,18 @@ async function save(submit,quiet){
   try{const s=await call('saveSession',S.session.order,S.phone,payload(),!!submit);
     S.session=Object.assign(S.session,s,{items:S.session.items});S.dirty=false;
     if(!quiet)toast(submit?'Design submitted':'Saved. Open the same link to come back.');return true}
-  catch(err){toast(err.message);if(submit)$('#r-err').textContent=err.message;return false}
+  catch(err){toast(err.message);if(submit)$('#r-err').textContent=err.message;
+    if(quiet&&S.dirty&&/Connection/.test(err.message)){clearTimeout(autoT);autoT=setTimeout(()=>save(false,true),15000)}return false}
   finally{S.saving=false;if(!$('#v-edit').classList.contains('hidden'))setSt()}}
 function onFormChange(e){const it=S.items[S.cur],tg=e.target;if(tg.type!=='radio')return;const n=tg.name,v=tg.value;
   if(n==='product'){it.product=v;it.position='';}
   else if(n==='kind'){it.kind=v;it.template=v==='complex'?'art':''}
   else it[n]=v;
   fix(it);renderAll();changed()}
+// Same rule as the server: Latin letters (with accents), digits, spaces, simple punctuation. No emoji.
+const ENGRAVABLE=/[^A-Za-z0-9\u00C0-\u024F\s.,'’&\-!?#\/()":+@♥]/g;
 function onFormInput(e){const tg=e.target,f=tg.dataset.f;if(!f)return;const it=S.items[S.cur];let v=tg.value;
+  if(f!=='notes'&&ENGRAVABLE.test(v)){ENGRAVABLE.lastIndex=0;v=v.replace(ENGRAVABLE,'');tg.value=v;toast('Emoji and special symbols cannot be engraved')}ENGRAVABLE.lastIndex=0;
   if(f!=='initials'&&(T(it.template).upper||{})[f]&&v!==v.toUpperCase()){v=v.toUpperCase();tg.value=v}
   if(f==='initials'){v=v.toUpperCase().replace(/[^A-Z0-9&]/g,'');if(v!==tg.value)tg.value=v}
   it[f]=v;const c=$('#c-'+f);if(c)c.textContent=[...v].length+'/'+(T(it.template).lim||{})[f];
@@ -622,6 +648,11 @@ async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Cop
 /* ================= admin ================= */
 const A={key:'',list:[],filter:'',q:'',sel:'',tab:'orders',draft:null,newImg:''};
 async function adminLoad(){try{A.list=await call('adminList',A.key);renderAdmin();return true}catch(err){$('#a-err').textContent=err.message;return false}}
+function csvCell(v){v=String(v==null?'':v);if(/^[=@\t\r]|^[+\-][^\d\s]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function exportCSV(){const head=['Order','Status','Name','Phone','Email','Item','Product','Colour','Design','Position','Text','Item notes','Order notes','Created','Submitted','Updated'];
+  const rows=[head];for(const s of A.list){const its=(s.items||[]).length?s.items:[{}];its.forEach((it,i)=>rows.push([s.order,s.status,s.name,s.phone,s.email,(s.items||[]).length?i+1:'',it.productName||'',it.colour||'',it.templateName||'',it.positionName||'',it.text!=null?it.text:[it.initials,it.line1].filter(Boolean).join(' / '),it.notes||'',s.notes||'',s.created,s.submitted,s.updated]))}
+  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='MYC engraving orders '+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();toast('Exported '+A.list.length+' orders')}
 function renderAdmin(){
   const counts={};A.list.forEach(s=>counts[s.status]=(counts[s.status]||0)+1);
   $('#kpis').innerHTML=`<button class="kpi${A.filter===''?' on':''}" data-st=""><b>${A.list.length}</b><span>All</span></button>`+STATUSES.map(st=>`<button class="kpi${A.filter===st?' on':''}" data-st="${esc(st)}"><b>${counts[st]||0}</b><span>${esc(st)}</span></button>`).join('');
@@ -637,15 +668,20 @@ function renderDetail(){const s=A.list.find(x=>x.order===A.sel),d=$('#a-det');
   const link=custLink(s.order),items=(s.items||[]).map(x=>fix(Object.assign(newItem(x.product),x)));
   d.innerHTML=`<div class="row" style="justify-content:space-between"><h2>#${esc(s.order)}</h2><span class="pill p-${esc(String(s.status).split(' ')[0])}">${esc(s.status)}</span></div>
    <dl class="spec"><dt>Name</dt><dd>${esc(s.name||'–')}</dd><dt>Phone</dt><dd>${esc(fmtPhone(s.phone))}</dd><dt>Email</dt><dd>${esc(s.email||'–')}</dd><dt>Started</dt><dd>${esc(fmtTime(s.created))}</dd><dt>Submitted</dt><dd>${esc(fmtTime(s.submitted)||'–')}</dd><dt>Updated</dt><dd>${esc(fmtTime(s.updated))}</dd></dl>
+   ${s.shopify?(s.shopify.verified?`<div class="shop"><b>✓ Matches Shopify order ${esc(s.shopify.name||'')}</b>${s.shopify.created?' · '+esc(fmtTime(s.shopify.created)):''}${(s.shopify.lines||[]).length?'<br>'+s.shopify.lines.map(esc).join('<br>'):''}</div>`:`<div class="shop warn">Could not check this order with Shopify when it was started${s.shopify.error?' ('+esc(s.shopify.error)+')':''}. Check it in Shopify.</div>`):''}
    ${s.notes?`<p class="note" style="margin-top:12px">${esc(s.notes)}</p>`:''}
    ${items.map((it,i)=>`<div class="ri" style="grid-template-columns:150px minmax(0,1fr)"><div class="pv">${svgFor(it)}</div><div><b>Item ${i+1}</b><dl class="spec">${specRows(it).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${k==='Artwork'&&it.art&&/^https:\/\//.test(it.art.url||'')?`<a href="${esc(it.art.url)}" target="_blank" rel="noopener">${esc(v)}</a>`:esc(v)}</dd>`).join('')}</dl>
      <div class="row" style="margin-top:10px;gap:8px"><button class="btn ghost small" type="button" data-png="${i}">Download PNG (1000×1000)</button><button class="btn ghost small" type="button" data-laser="${i}">Laser file (SVG)</button></div><span class="hint" id="lz-${i}"></span></div></div>`).join('')||'<p class="hint">No items designed yet.</p>'}
    <div class="sec"><div class="field"><label class="f" for="d-st">Status</label><select id="d-st">${STATUSES.map(x=>`<option${x===s.status?' selected':''}>${esc(x)}</option>`).join('')}</select></div>
    <div class="field"><label class="f" for="d-an">Notes <span class="hint">· shown to the customer only when status is "Changes requested"</span></label><textarea id="d-an">${esc(s.adminNotes||'')}</textarea></div>
+   <label class="ck" style="margin-bottom:12px"><input type="checkbox" id="d-notify"${s.email?' checked':' disabled'}>${s.email?'Email the customer when the status changes to Changes requested, Approved, Ready or Completed':'No customer email on this order (use WhatsApp)'}</label>
    <div class="row"><button class="btn small" id="d-save" type="button">Save</button>
    <a class="btn wa small" target="_blank" rel="noopener" href="https://wa.me/${esc(waDigits(s.phone))}?text=${encodeURIComponent('Hi '+(s.name||'')+', this is MYC STORES about your engraving for order #'+s.order+'. You can view or edit your design here: '+link)}">WhatsApp customer</a>
-   <button class="btn ghost small" id="d-link" type="button">Copy customer link</button><button class="btn danger small" id="d-del" type="button">Delete</button></div><div class="err" id="d-err"></div></div>`;
-  $('#d-save').onclick=async()=>{try{const u=await call('adminUpdate',A.key,s.order,{status:$('#d-st').value,adminNotes:$('#d-an').value});Object.assign(s,u);renderAdmin();toast('Saved')}catch(e){$('#d-err').textContent=e.message}};
+   <button class="btn ghost small" id="d-link" type="button">Copy customer link</button><button class="btn danger small" id="d-del" type="button">Delete</button></div><div class="err" id="d-err"></div></div>
+   ${(s.history||[]).length?`<div class="sec"><h3>History</h3><ul class="hist">${s.history.slice().reverse().map(h=>`<li><b>${esc(h.what)}</b> · ${esc(fmtTime(h.at))} · ${esc(h.by)}</li>`).join('')}</ul></div>`:''}`;
+  $('#d-save').onclick=async e=>{const b=e.currentTarget;b.disabled=true;
+    try{const u=await call('adminUpdate',A.key,s.order,{status:$('#d-st').value,adminNotes:$('#d-an').value,notify:!!($('#d-notify')&&$('#d-notify').checked)});Object.assign(s,u);renderAdmin();toast(u.emailed?'Saved and customer emailed':'Saved')}
+    catch(err){$('#d-err').textContent=err.message}finally{b.disabled=false}};
   $('#d-link').onclick=()=>copy(link);
   $('#d-del').onclick=async e=>{const b=e.currentTarget;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again to delete';return}
     try{await call('adminDelete',A.key,s.order);A.list=A.list.filter(x=>x!==s);A.sel='';renderAdmin();toast('Deleted')}catch(err){$('#d-err').textContent=err.message}};
@@ -695,7 +731,7 @@ async function onNewImg(file){if(!file)return;const src=await readFile(file);let
   while(m>=160){out=await shrink(src,m,'image/jpeg');if(out.length<45000)break;m-=60}
   A.newImg=out;$('#n-pv').innerHTML=out?`<img src="${esc(out)}" alt="New template">`:'Could not read that picture'}
 function adminTab(t){A.tab=t;document.querySelectorAll('.atabs button').forEach(b=>b.classList.toggle('on',b.dataset.at===t));
-  $('#a-orders').classList.toggle('hidden',t!=='orders');$('#a-tpl').classList.toggle('hidden',t!=='tpl');$('#a-set').classList.toggle('hidden',t!=='set');
+  $('#a-orders').classList.toggle('hidden',t!=='orders');$('#a-tpl').classList.toggle('hidden',t!=='tpl');$('#a-set').classList.toggle('hidden',t!=='set');if(t==='set')loadPrefs();
   if(t==='tpl'){A.draft=JSON.parse(JSON.stringify({tpl:CFG.settings.tpl||{},pos:CFG.settings.pos||{}}));renderTplAdmin()}}
 
 /* ================= wiring ================= */
@@ -718,11 +754,18 @@ $('#f-login').addEventListener('submit',async e=>{e.preventDefault();$('#a-err')
   if(await adminLoad()){try{sessionStorage.setItem('myc_admin',A.key)}catch(_){}show('admin')}});
 $('#kpis').addEventListener('click',e=>{const b=e.target.closest('.kpi');if(b){A.filter=b.dataset.st;renderAdmin()}});
 $('#a-q').addEventListener('input',e=>{A.q=e.target.value;renderAdmin()});
+$('#a-csv').onclick=exportCSV;
 $('#a-rows').addEventListener('click',e=>{const r=e.target.closest('tr[data-o]');if(r){A.sel=r.dataset.o;renderAdmin();if(innerWidth<860)$('#a-det').scrollIntoView({behavior:'smooth'})}});
 $('#a-ref').onclick=async()=>{await adminLoad();try{CFG=Object.assign(CFG,await call('getConfig'))}catch(_){}if(A.tab==='tpl')adminTab('tpl');toast('Updated')};
 $('#a-out').onclick=()=>{try{sessionStorage.removeItem('myc_admin')}catch(_){}A.key='';$('#a-key').value='';show('login')};
 document.querySelector('.atabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)adminTab(b.dataset.at)});
 $('#t-save').onclick=saveTplAdmin;
+async function loadPrefs(){try{const p=await call('adminGetPrefs',A.key);$('#p-to').value=p.notifyEmail||'';$('#p-cust').checked=p.emailCustomers!==false;
+  $('#p-st').textContent=p.mailQuota!=null?p.mailQuota+' emails left today':'';
+  $('#p-shop').innerHTML=p.shopify?'<b>On.</b> New order numbers are checked against your Shopify orders, and the phone number must match the order.':'<b>Off.</b> Any order number can be started. To check orders against Shopify, add SHOPIFY_STORE and SHOPIFY_TOKEN in Apps Script → Project Settings → Script properties (see SETUP.md).'}
+  catch(e){$('#p-err').textContent=e.message}}
+$('#f-prefs').addEventListener('submit',async e=>{e.preventDefault();$('#p-err').textContent='';const b=$('#p-go');b.disabled=true;
+  try{await call('adminSavePrefs',A.key,{notifyEmail:$('#p-to').value,emailCustomers:$('#p-cust').checked});toast('Saved');loadPrefs()}catch(x){$('#p-err').textContent=x.message}finally{b.disabled=false}});
 $('#k-show').addEventListener('change',e=>['k-old','k-new','k-new2'].forEach(id=>$('#'+id).type=e.target.checked?'text':'password'));
 $('#f-key').addEventListener('submit',async e=>{e.preventDefault();const err=$('#k-err'),old=$('#k-old').value,nk=$('#k-new').value.trim();err.textContent='';
   if(nk.length<8){err.textContent='The new code needs at least 8 characters.';return}

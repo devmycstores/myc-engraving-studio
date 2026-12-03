@@ -1,0 +1,15 @@
+{
+  "name": "myc-engraving-studio",
+  "private": true,
+  "description": "MYC STORES engraving portal (Google Apps Script)",
+  "scripts": {
+    "test": "node --test tests/code.test.js",
+    "build": "python3 tools/build_demo.py",
+    "build:assets": "python3 tools/build_assets.py Assets.html && python3 tools/build_demo.py",
+    "push": "npm test && clasp push",
+    "deploy": "npm test && clasp push && clasp deploy --deploymentId \"$DEPLOYMENT_ID\" --description \"$(git log -1 --pretty=%s)\""
+  },
+  "devDependencies": {
+    "@google/clasp": "^3.0.0"
+  }
+}

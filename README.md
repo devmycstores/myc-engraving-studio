@@ -8,6 +8,9 @@ Customers pick a template, position and text for their laser engraving (passport
 | `App.html` | Customer + admin page |
 | `Assets.html` | Product photos, template pictures, crest/oval artwork |
 | `demo.html` | Offline demo (open in a browser; admin passcode `demo`) |
+| `appsscript.json` | Apps Script manifest (time zone, web-app access, permissions) |
 | `after-effects/` | After Effects project + renders for realistic engraving placement |
+| `tests/` | Server tests: `npm test` runs Code.gs against fake Google services |
+| `tools/` | Rebuild `Assets.html` / `demo.html` from the source photos and artwork |
 
-Setup: see [SETUP.md](SETUP.md).
+Setup, Shopify order check, emails, security and deployment: see [SETUP.md](SETUP.md).

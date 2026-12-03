@@ -1,3 +1,6 @@
 .DS_Store
-*.aep Logs/
 Adobe After Effects Auto-Save/
+node_modules/
+.clasp.json
+tools/planes.json
+__pycache__/

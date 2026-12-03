@@ -20,6 +20,8 @@ Everything runs free on your Google account. Sessions are stored in a Google She
 ## 2. Set the admin passcode
 **Project Settings** (gear) → **Script properties** → **Add script property** → Property `ADMIN_KEY`, Value: a strong passcode → **Save**.
 
+To change it later you don't need Apps Script: open the admin panel → **Settings** → **Change admin code** (current code, then the new one twice, at least 8 characters).
+
 ## 3. Deploy
 1. **Deploy → New deployment** → gear → **Web app**.
 2. Execute as: **Me** · Who has access: **Anyone** → **Deploy**.
@@ -54,6 +56,9 @@ Tip: Shopify → Online Store → Navigation → **URL Redirects**: `/engrave` �
   The text uses Google Fonts. Install them on the laser PC, or convert text to outlines in your design software:
   Abril Fatface, Playfair Display, Lobster, Italianno, Great Vibes, Montserrat.
 - Status flow: Draft → Submitted → Changes requested (customer sees your note and can edit) → Approved / Engraving / Ready / Completed (customer can no longer edit).
+
+**Settings tab**
+- **Change admin code**: type the current code and the new one twice. Everyone then signs in with the new code.
 
 **Templates & positions tab** (no code needed)
 - Turn any template on/off, and choose which products it is offered on.

@@ -264,6 +264,16 @@ function adminSaveImage(key, name, dataUrl) {
   return { url: file.getUrl(), name: file.getName() };
 }
 
+// Changes the admin code. The current code must be given again; the new one replaces ADMIN_KEY.
+function adminChangeKey(key, newKey) {
+  checkAdmin_(key);
+  newKey = String(newKey || '').trim();
+  if (newKey.length < 8) throw new Error('The new code needs at least 8 characters.');
+  if (newKey === String(key)) throw new Error('The new code is the same as the current one.');
+  PropertiesService.getScriptProperties().setProperty('ADMIN_KEY', newKey);
+  return true;
+}
+
 function adminDelete(key, order) {
   checkAdmin_(key);
   order = normOrder_(order);

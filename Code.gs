@@ -8,6 +8,7 @@
  *   SHOPIFY_STORE        optional, e.g. mycstores.myshopify.com   } turn on order checking
  *   SHOPIFY_TOKEN        optional, Admin API token with read_orders } against Shopify
  *   SHOPIFY_API_VERSION  optional, default below
+ *   PUBLIC_URL           optional, your own address in front of the portal (e.g. Render), used in links
  *   (SETTINGS and PREFS are written by the admin panel)
  */
 
@@ -98,7 +99,12 @@ function withLock_(fn) {
   if (!lock.tryLock(20000)) throw new Error('The portal is busy. Please try again in a moment.');
   try { return fn(); } finally { lock.releaseLock(); }
 }
-function webUrl_() { try { return ScriptApp.getService().getUrl() || ''; } catch (e) { return ''; } }
+// Address customers use. PUBLIC_URL (e.g. https://engrave.mycstores.com) when the portal is shown through Render.
+function webUrl_() {
+  var pub = String(props_().getProperty('PUBLIC_URL') || '').trim().replace(/\/+$/, '');
+  if (/^https:\/\/[^\s"'<>]+$/.test(pub)) return pub;
+  try { return ScriptApp.getService().getUrl() || ''; } catch (e) { return ''; }
+}
 function logError_(where, err) { try { console.error(where + ': ' + (err && err.stack || err)); } catch (e) {} }
 
 /* ---------- attempt counters (CacheService) ---------- */

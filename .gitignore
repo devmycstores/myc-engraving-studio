@@ -4,3 +4,4 @@ node_modules/
 .clasp.json
 tools/planes.json
 __pycache__/
+web/dist/

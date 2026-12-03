@@ -10,6 +10,7 @@ Customers pick a template, position and text for their laser engraving (passport
 | `demo.html` | Offline demo (open in a browser; admin passcode `demo`) |
 | `appsscript.json` | Apps Script manifest (time zone, web-app access, permissions) |
 | `after-effects/` | After Effects project + renders for realistic engraving placement |
+| `render.yaml`, `web/` | Optional Render front page at your own address (see SETUP.md section 6) |
 | `tests/` | Server tests: `npm test` runs Code.gs against fake Google services |
 | `tools/` | Rebuild `Assets.html` / `demo.html` from the source photos and artwork |
 

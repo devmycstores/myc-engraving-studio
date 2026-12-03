@@ -1,0 +1,21 @@
+# Render Blueprint: a static site that shows the Apps Script portal at your own address.
+services:
+  - type: web
+    runtime: static
+    name: myc-engraving-studio
+    branch: main
+    buildCommand: sh web/build.sh
+    staticPublishPath: web/dist
+    envVars:
+      - key: APPS_SCRIPT_URL
+        sync: false
+    headers:
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Cache-Control
+        value: no-cache

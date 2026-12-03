@@ -63,6 +63,24 @@ Tip: Shopify → Online Store → Navigation → **URL Redirects**: `/engrave` �
 > Hi {name}! Your MYC STORES order #{order} is confirmed 🎉 Design your engraving here: {WEB APP URL}?order={order}
 > Log in with the phone number from your order. You can save and come back any time before we approve it.
 
+## 6. Optional: your own address with Render
+Render shows the portal at your own address (e.g. `engrave.mycstores.com`). The app itself still runs on Google (orders stay in your sheet). Render only hosts the front page, which loads the Apps Script app inside it. The free static site plan is enough and never sleeps.
+
+1. Do sections 1–3 first and copy the **Web app URL** (ends in `/exec`).
+2. Go to https://render.com → **Get Started** → sign up with **GitHub** and allow access to the `myc-engraving-studio` repository.
+3. **New + → Blueprint** → pick `devmycstores/myc-engraving-studio`. Render reads `render.yaml` from the repo.
+4. It asks for **APPS_SCRIPT_URL**: paste the Web app URL → **Apply**.
+5. Wait until the service shows **Live** (about a minute). Test:
+   - `https://myc-engraving-studio.onrender.com/?order=1452`
+   - `https://myc-engraving-studio.onrender.com/?page=admin`
+6. Your own address: Render → the service → **Settings → Custom Domains → Add** → `engrave.mycstores.com`. At your domain provider add the **CNAME** record Render shows (`engrave` → `myc-engraving-studio.onrender.com`). Render turns on HTTPS by itself once DNS works (minutes to a few hours).
+7. Apps Script → **Project Settings → Script properties** → add `PUBLIC_URL` = `https://engrave.mycstores.com`. Emails and links to customers then use your address.
+8. Use the new address in the WhatsApp template and the Shopify `/engrave` redirect.
+
+Later: Render rebuilds by itself whenever the GitHub repo changes. A new Web app URL (a new deployment, not a new version) means changing **APPS_SCRIPT_URL** in Render → **Environment** and redeploying.
+
+Test on an iPhone (Safari) once it is live. If a browser blocks the inside page, the customer can still use the Web app URL directly.
+
 ## What customers do
 1. Enter order number + full phone number (it becomes +1868… automatically). The first visit claims the order; after that only the same phone number opens it.
 2. Pick the product and colour. The preview uses your real product photo, recoloured.

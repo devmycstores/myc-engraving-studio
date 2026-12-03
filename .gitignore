@@ -1,7 +1,7 @@
 .DS_Store
 Adobe After Effects Auto-Save/
 node_modules/
-.clasp.json
+.env
 tools/planes.json
 __pycache__/
-web/dist/
+

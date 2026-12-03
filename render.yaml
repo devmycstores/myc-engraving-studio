@@ -1,21 +1,39 @@
-# Render Blueprint: a static site that shows the Apps Script portal at your own address.
+# Render Blueprint: Render → New + → Blueprint → pick this repository.
+# Creates the web server and its Postgres database. See SETUP.md.
 services:
   - type: web
-    runtime: static
     name: myc-engraving-studio
+    runtime: node
+    # no plan: Render's smallest paid instance (always on; the free plan sleeps when idle)
+    region: virginia
     branch: main
-    buildCommand: sh web/build.sh
-    staticPublishPath: web/dist
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
     envVars:
-      - key: APPS_SCRIPT_URL
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: myc-engraving-db
+          property: connectionString
+      - key: ADMIN_KEY          # first admin code; Render asks for it
         sync: false
-    headers:
-      - path: /*
-        name: Referrer-Policy
-        value: strict-origin-when-cross-origin
-      - path: /*
-        name: X-Content-Type-Options
-        value: nosniff
-      - path: /*
-        name: Cache-Control
-        value: no-cache
+      - key: RESEND_API_KEY     # from resend.com → API Keys; Render asks for it
+        sync: false
+      - key: MAIL_FROM
+        value: MYC STORES <engravings@mycstores.com>
+      # Add later in Render → Environment if you use them:
+      #   PUBLIC_URL     https://engrave.mycstores.com
+      #   SHOPIFY_STORE  mycstores.myshopify.com
+      #   SHOPIFY_TOKEN  shpat_…
+
+databases:
+  - name: myc-engraving-db
+    # no plan: Render's smallest paid database (the free one is deleted after 30 days)
+    region: virginia
+    databaseName: myc_engraving
+    user: myc
+    ipAllowList: []          # only your Render services can reach the database

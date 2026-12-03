@@ -142,7 +142,7 @@ td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
  .stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.6em;color:var(--muted);font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<?!= include('Assets'); ?>
+<!-- ASSETS -->
 </head>
 <body>
 <header class="top">
@@ -465,8 +465,8 @@ function laserSVG(it){const t=T(it.template),mm=posMM(it.product,it.position),u=
   const fonts='https://fonts.googleapis.com/css2?family=Abril+Fatface&amp;family=Playfair+Display&amp;family=Lobster&amp;family=Italianno&amp;family=Great+Vibes&amp;family=Montserrat:wght@500;600&amp;display=swap';
   return '<'+`?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${mm}mm" height="${(mm*.8).toFixed(1)}mm" viewBox="-130 -104 260 208"><style>@import url('${fonts}');</style><!-- ${esc(t.name)} · ${esc(P(it.product).short)} · ${esc(it.positionName||'')} · ${mm} mm wide -->${designSVG(it,'#000000','#ffffff',u)}</svg>`}
 
-/* ================= API (Apps Script, or local preview) ================= */
-const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
+/* ================= API (our server, or local preview) ================= */
+const SRV=window.MYC_SERVER===true;
 const mock=(()=>{
   const K='myc_engrave_demo_db',KS='myc_engrave_demo_cfg';
   const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
@@ -505,14 +505,14 @@ const mock=(()=>{
     adminSaveTemplate(k,t){adm(k);const c=load(KS,{settings:{},custom:[]});t=Object.assign({},t,{id:t.id||'c'+Date.now().toString(36)});
       const i=c.custom.findIndex(x=>x.id===t.id);if(i>-1)c.custom[i]=t;else c.custom.push(t);store(KS,c);return c.custom},
     adminDeleteTemplate(k,id){adm(k);const c=load(KS,{settings:{},custom:[]});c.custom=c.custom.filter(x=>x.id!==id);store(KS,c);return c.custom},
-    adminChangeKey(k,nk){adm(k);nk=String(nk||'').trim();if(nk.length<8)throw new Error('The new code needs at least 8 characters.');localStorage.setItem(KK,nk);return true},
-    adminSaveFile(k,name,content){adm(k);return{url:URL.createObjectURL(new Blob([content],{type:'image/svg+xml'})),name}}
+    adminChangeKey(k,nk){adm(k);nk=String(nk||'').trim();if(nk.length<8)throw new Error('The new code needs at least 8 characters.');localStorage.setItem(KK,nk);return true}
   };
 })();
 function call(fn,...a){
-  if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>{let m=String(e&&e.message||e||'');
-    if(/NetworkError|network|Failed to fetch|timed? ?out|Exception: Service invoked too many times|^\s*$/i.test(m))m='Connection problem. Check your internet and try again.';
-    else m=m.replace(/^(Exception|Error):\s*/,'');rej(new Error(m))})[fn](...a));
+  if(SRV)return fetch('/api/'+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a)})
+    .then(r=>r.json().catch(()=>({error:r.status===413?'That is too large to send.':'Connection problem. Check your internet and try again.'})))
+    .then(j=>{if(j&&'result' in j)return j.result;throw new Error(j&&j.error||'Something went wrong. Please try again.')},
+      e=>{if(e&&e.name==='TypeError')throw new Error('Connection problem. Check your internet and try again.');throw e});
   return new Promise((res,rej)=>setTimeout(()=>{try{res(mock[fn](...a))}catch(e){rej(e)}},120));
 }
 
@@ -583,7 +583,7 @@ function setSt(){$('#st').textContent=S.saving?'Saving…':S.dirty?'Unsaved chan
 let autoT;
 function changed(){S.dirty=true;setSt();clearTimeout(autoT);autoT=setTimeout(()=>save(false,true),2500)}
 function payload(){return{name:S.session.name,phone:S.phone,email:S.session.email||'',notes:S.session.notes||'',
-  items:S.items.map(it=>{const o=decorate({...it});if(GAS&&String(o.artPreview||'').length>20000)o.artPreview='';return o})}}
+  items:S.items.map(it=>{const o=decorate({...it});if(SRV&&String(o.artPreview||'').length>20000)o.artPreview='';return o})}}
 async function save(submit,quiet){
   clearTimeout(autoT);if(S.saving)return false;S.saving=true;setSt();
   try{const s=await call('saveSession',S.session.order,S.phone,payload(),!!submit);
@@ -628,7 +628,7 @@ async function submitDesign(){S.session.name=$('#r-name').value.trim();S.session
   if(!S.session.name){$('#r-err').textContent='Please add your name.';return}
   const b=$('#r-sub');b.disabled=true;b.textContent='Submitting…';const ok=await save(true);
   b.textContent='Submit design';b.disabled=!$('#r-ok').checked;if(ok)openDone(false)}
-const custLink=o=>S.url+(S.url.includes('?')?'&':'?')+'order='+encodeURIComponent(o);
+const custLink=o=>{try{const u=new URL(S.url||location.origin);u.searchParams.set('order',o);return u.href}catch(_){return S.url+'?order='+encodeURIComponent(o)}};
 function messageText(){const s=S.session;
   const L=[`Hi MYC STORES! My engraving design for order #${s.order} is ready.`,'',`Name: ${s.name||''}`,`Phone: ${S.phone}`];
   if(s.email)L.push(`Email: ${s.email}`);
@@ -668,7 +668,7 @@ function renderDetail(){const s=A.list.find(x=>x.order===A.sel),d=$('#a-det');
    <dl class="spec"><dt>Name</dt><dd>${esc(s.name||'–')}</dd><dt>Phone</dt><dd>${esc(fmtPhone(s.phone))}</dd><dt>Email</dt><dd>${esc(s.email||'–')}</dd><dt>Started</dt><dd>${esc(fmtTime(s.created))}</dd><dt>Submitted</dt><dd>${esc(fmtTime(s.submitted)||'–')}</dd><dt>Updated</dt><dd>${esc(fmtTime(s.updated))}</dd></dl>
    ${s.shopify?(s.shopify.verified?`<div class="shop"><b>✓ Matches Shopify order ${esc(s.shopify.name||'')}</b>${s.shopify.created?' · '+esc(fmtTime(s.shopify.created)):''}${(s.shopify.lines||[]).length?'<br>'+s.shopify.lines.map(esc).join('<br>'):''}</div>`:`<div class="shop warn">Could not check this order with Shopify when it was started${s.shopify.error?' ('+esc(s.shopify.error)+')':''}. Check it in Shopify.</div>`):''}
    ${s.notes?`<p class="note" style="margin-top:12px">${esc(s.notes)}</p>`:''}
-   ${items.map((it,i)=>`<div class="ri" style="grid-template-columns:150px minmax(0,1fr)"><div class="pv">${svgFor(it)}</div><div><b>Item ${i+1}</b><dl class="spec">${specRows(it).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${k==='Artwork'&&it.art&&/^https:\/\//.test(it.art.url||'')?`<a href="${esc(it.art.url)}" target="_blank" rel="noopener">${esc(v)}</a>`:esc(v)}</dd>`).join('')}</dl>
+   ${items.map((it,i)=>`<div class="ri" style="grid-template-columns:150px minmax(0,1fr)"><div class="pv">${svgFor(it)}</div><div><b>Item ${i+1}</b><dl class="spec">${specRows(it).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${k==='Artwork'&&it.art&&/^https?:\/\//.test(it.art.url||'')?`<a href="${esc(it.art.url)}" target="_blank" rel="noopener">${esc(v)}</a>`:esc(v)}</dd>`).join('')}</dl>
      <div class="row" style="margin-top:10px;gap:8px"><button class="btn ghost small" type="button" data-png="${i}">Download PNG (1000×1000)</button><button class="btn ghost small" type="button" data-laser="${i}">Laser file (SVG)</button></div><span class="hint" id="lz-${i}"></span></div></div>`).join('')||'<p class="hint">No items designed yet.</p>'}
    <div class="sec"><div class="field"><label class="f" for="d-st">Status</label><select id="d-st">${STATUSES.map(x=>`<option${x===s.status?' selected':''}>${esc(x)}</option>`).join('')}</select></div>
    <div class="field"><label class="f" for="d-an">Notes <span class="hint">· shown to the customer only when status is "Changes requested"</span></label><textarea id="d-an">${esc(s.adminNotes||'')}</textarea></div>
@@ -686,12 +686,12 @@ function renderDetail(){const s=A.list.find(x=>x.order===A.sel),d=$('#a-det');
   d.querySelectorAll('[data-png]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.png,it=items[i],o=$('#lz-'+i);o.textContent='Making picture…';b.disabled=true;
     try{const url=await mockupPNG(it,1000),name=fileSafe(`Order ${s.order} - item ${i+1} - ${it.productName||''} ${it.colour||''} - ${it.templateName||''} - ${it.positionName||''}`)+'.png';
       const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
-      if(GAS){const r=await call('adminSaveImage',A.key,name,url);o.innerHTML=`Downloaded · <a href="${esc(r.url)}" target="_blank" rel="noopener">also saved in Drive</a>`}
-      else o.textContent='Downloaded '+name}
+      o.textContent='Downloaded '+name}
     catch(err){o.textContent='Could not make the picture: '+(err.message||err)}finally{b.disabled=false}});
   d.querySelectorAll('[data-laser]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.laser,it=items[i],o=$('#lz-'+i);o.textContent='Saving…';
-    try{const r=await call('adminSaveFile',A.key,`Order ${s.order} - item ${i+1} - ${it.templateName}.svg`,laserSVG(it));
-      o.innerHTML=`<a href="${esc(r.url)}" target="_blank" rel="noopener">Open ${GAS?'in Drive':'file'}</a>`}catch(err){o.textContent=err.message}})}
+    try{const name=fileSafe(`Order ${s.order} - item ${i+1} - ${it.templateName||'design'}`)+'.svg',a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([laserSVG(it)],{type:'image/svg+xml'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),60000);o.textContent='Downloaded '+name}catch(err){o.textContent=err.message}})}
 
 /* ---- templates & positions admin ---- */
 function renderTplAdmin(){
@@ -759,8 +759,8 @@ $('#a-out').onclick=()=>{try{sessionStorage.removeItem('myc_admin')}catch(_){}A.
 document.querySelector('.atabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)adminTab(b.dataset.at)});
 $('#t-save').onclick=saveTplAdmin;
 async function loadPrefs(){try{const p=await call('adminGetPrefs',A.key);$('#p-to').value=p.notifyEmail||'';$('#p-cust').checked=p.emailCustomers!==false;
-  $('#p-st').textContent=p.mailQuota!=null?p.mailQuota+' emails left today':'';
-  $('#p-shop').innerHTML=p.shopify?'<b>On.</b> New order numbers are checked against your Shopify orders, and the phone number must match the order.':'<b>Off.</b> Any order number can be started. To check orders against Shopify, add SHOPIFY_STORE and SHOPIFY_TOKEN in Apps Script → Project Settings → Script properties (see SETUP.md).'}
+  $('#p-st').textContent=p.mail===false?'Emails are off until RESEND_API_KEY and MAIL_FROM are set in Render.':'';
+  $('#p-shop').innerHTML=p.shopify?'<b>On.</b> New order numbers are checked against your Shopify orders, and the phone number must match the order.':'<b>Off.</b> Any order number can be started. To check orders against Shopify, add SHOPIFY_STORE and SHOPIFY_TOKEN in Render → your service → Environment (see SETUP.md).'}
   catch(e){$('#p-err').textContent=e.message}}
 $('#f-prefs').addEventListener('submit',async e=>{e.preventDefault();$('#p-err').textContent='';const b=$('#p-go');b.disabled=true;
   try{await call('adminSavePrefs',A.key,{notifyEmail:$('#p-to').value,emailCustomers:$('#p-cust').checked});toast('Saved');loadPrefs()}catch(x){$('#p-err').textContent=x.message}finally{b.disabled=false}});
@@ -783,7 +783,7 @@ function rerender(){if(!$('#v-start').classList.contains('hidden'))renderHero();
   if(!$('#v-review').classList.contains('hidden'))openReview();if(!$('#v-admin').classList.contains('hidden')&&A.sel)renderDetail()}
 async function boot(params){
   S.params=params||{};
-  try{const c=await call('getConfig');S.url=c.url;CFG={settings:c.settings||{},custom:c.custom||[]}}catch(e){S.url=location.href.split('?')[0]}
+  try{const c=await call('getConfig');S.url=c.url;CFG={settings:c.settings||{},custom:c.custom||[]}}catch(e){S.url=location.origin}
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(rerender);
   if(S.params.page==='admin'){let k='';try{k=sessionStorage.getItem('myc_admin')||''}catch(_){}
     if(k){A.key=k;if(await adminLoad()){show('admin');return}}show('login');return}
@@ -793,8 +793,7 @@ async function boot(params){
   $('#s-phone').addEventListener('blur',e=>{e.target.value=fmtPhone(e.target.value)});
   if(last.order&&(!S.params.order||String(S.params.order).replace(/[#\s]/g,'').toUpperCase()===last.order))$('#s-phone').value=fmtPhone(last.phone||'');
   show('start')}
-if(GAS&&google.script.url)google.script.url.getLocation(l=>boot(l.parameter));
-else boot(Object.fromEntries(new URLSearchParams(location.search)));
+{const q=Object.fromEntries(new URLSearchParams(location.search));if(/^\/admin\/?$/i.test(location.pathname))q.page='admin';boot(q)}
 }
 </script>
 </body>

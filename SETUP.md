@@ -1,38 +1,43 @@
-# MYC STORES Engraving Portal – Setup (about 15 minutes)
+# MYC STORES Engraving Portal – Setup on Render (about 20 minutes)
 
-| File | What it is |
+| Part | What it is |
 |---|---|
-| `Code.gs` | The server (saves sessions, templates, uploads, sends emails, checks Shopify) |
-| `appsscript.json` | Apps Script settings: time zone (Trinidad), web-app access and the exact permissions the script asks for |
+| `server/` | The server (Node.js): saves orders, templates and uploads in Postgres, sends emails with Resend, checks Shopify |
 | `App.html` | The page customers and staff use |
 | `Assets.html` | Your product photos, the 8 template pictures and the crest/oval frame artwork |
+| `render.yaml` | Tells Render what to create: the web server and its database |
 | `demo.html` | Offline demo: open it in a browser to try everything. It saves only in that browser. Admin passcode: `demo` |
 
-Everything runs free on your Google account. Sessions are stored in a Google Sheet.
+Everything runs on Render: the web server and a Postgres database (orders, templates, uploaded artwork). Emails go out through Resend.
+Cost: Render's smallest always-on web service plus its smallest paid database (Render shows the price before you confirm). Resend's free plan covers about 3,000 emails a month.
 
-## 1. Create the sheet + script
-1. Go to https://sheets.new while signed in to the Google account that should own the data. Name it **MYC Engraving Sessions**.
-2. Menu **Extensions → Apps Script**.
-3. Replace everything in `Code.gs` with the contents of `Code.gs` from this folder.
-4. **+** next to Files → **HTML** → name it exactly `App` → paste `App.html`.
-5. **+** → **HTML** → name it exactly `Assets` → paste `Assets.html` (it is large; give the paste a few seconds).
-6. **Project Settings** (gear) → tick **Show "appsscript.json" manifest file in editor**. Back in the editor, open `appsscript.json` and replace it with the file from this folder.
-7. **Save** (disk icon).
+## 1. Resend (emails)
+1. https://resend.com → sign up → **Domains → Add domain** → `mycstores.com`.
+2. Resend shows a few DNS records (TXT / MX). Add them where you manage `mycstores.com` (e.g. Shopify → Settings → Domains, or your domain provider) → back in Resend click **Verify**. It can take from minutes to a few hours.
+3. **API Keys → Create API key** (permission: Sending access). Copy it (starts with `re_`). Keep it secret: never put it in GitHub, a chat or an email.
 
-## 2. Set the admin passcode
-**Project Settings** (gear) → **Script properties** → **Add script property** → Property `ADMIN_KEY`, Value: a strong passcode → **Save**.
+Until the domain is verified, emails are not sent (everything else works).
 
-To change it later you don't need Apps Script: open the admin panel → **Settings** → **Change admin code** (current code, then the new one twice, at least 8 characters).
+## 2. Create everything on Render
+1. https://render.com → sign in with **GitHub** and allow access to `myc-engraving-studio`.
+2. If you made a Web Service or Static Site for this portal earlier, delete it first: open it → **Settings** → bottom → **Delete**.
+3. **New + → Blueprint** → pick `devmycstores/myc-engraving-studio` → Render reads `render.yaml` and lists:
+   - **myc-engraving-studio** (web service)
+   - **myc-engraving-db** (Postgres database)
+4. It asks for two values:
+   - `ADMIN_KEY`: your admin code (at least 8 characters; you can change it later in the admin panel)
+   - `RESEND_API_KEY`: the key from step 1
+5. **Apply**. The first build takes 2–4 minutes. Wait for **Live**.
+6. Test (your address is shown at the top of the service, e.g. `https://myc-engraving-studio.onrender.com`):
+   - Customer: `https://myc-engraving-studio.onrender.com/?order=1452`
+   - Admin: `https://myc-engraving-studio.onrender.com/admin`
 
-## 3. Deploy
-1. **Deploy → New deployment** → gear → **Web app**.
-2. Execute as: **Me** · Who has access: **Anyone** → **Deploy**.
-3. Approve the permissions (Advanced → Go to project; it is your own script). It asks for:
-   - this spreadsheet only (orders and templates)
-   - Google Drive (artwork uploads, laser files, mockup pictures)
-   - sending email as you (order notifications)
-   - connecting to external services (only used for the optional Shopify check)
-4. Copy the **Web app URL** (ends in `/exec`).
+`MAIL_FROM` is set to `MYC STORES <engravings@mycstores.com>`. Change it in **Environment** if you send from another address (it must be on the domain you verified in Resend).
+
+## 3. Your own address (engrave.mycstores.com)
+1. Render → **myc-engraving-studio → Settings → Custom Domains → Add** → `engrave.mycstores.com`.
+2. Where you manage `mycstores.com`, add the **CNAME** record Render shows: `engrave` → `myc-engraving-studio.onrender.com`. Render turns on HTTPS by itself once it works.
+3. Render → **Environment → Add environment variable**: `PUBLIC_URL` = `https://engrave.mycstores.com` → **Save, rebuild and deploy**. Email links then use your address.
 
 ## 4. Optional: check orders against Shopify
 With this on, a customer can only start a design for an order that really exists in your Shopify store (not cancelled), and the phone number must match the order. The admin panel then shows ✓ and the order's line items.
@@ -40,46 +45,44 @@ With this on, a customer can only start a design for an order that really exists
 1. Shopify admin → **Settings → Apps and sales channels → Develop apps** → **Create an app** (name: Engraving portal).
 2. **Configure Admin API scopes** → tick **read_orders** (and **read_customers**) → **Save** → **Install app**.
 3. Copy the **Admin API access token** (starts with `shpat_`). Shopify shows it once.
-4. Apps Script → **Project Settings → Script properties**, add:
-   - `SHOPIFY_STORE` = `your-store.myshopify.com`
-   - `SHOPIFY_TOKEN` = the token
+4. Render → **Environment**, add `SHOPIFY_STORE` = `your-store.myshopify.com` and `SHOPIFY_TOKEN` = the token → **Save, rebuild and deploy**.
 5. Admin → **Settings** now shows "Shopify order check: On".
 
-If Shopify is down, customers can still start (the order is marked "could not check" for you to look at). Never share the token. Anyone with it can read your orders.
+If Shopify is down, customers can still start (the order is marked "could not check" for you to look at). Never share the token.
 
 ## 5. Your links
-- Customer link: `<WEB APP URL>?order=1452` (the order number is pre-filled)
-- Admin: `<WEB APP URL>?page=admin` (with Render: `https://engrave.mycstores.com/admin`)
-- Data: the **Sessions** and **Templates** tabs of the sheet. Customer uploads go to Drive folder **MYC Engraving Uploads**; laser files go to **MYC Engraving Laser Files**; 1000×1000 pictures go to **MYC Engraving Mockups**.
-
-Tip: Shopify → Online Store → Navigation → **URL Redirects**: `/engrave` → your web app URL, so you can send `mycstores.com/engrave`.
+- Customer link: `https://engrave.mycstores.com/?order=1452` (the order number is pre-filled)
+- Admin: `https://engrave.mycstores.com/admin`
+- Shopify → Online Store → Navigation → **URL Redirects**: `/engrave` → `https://engrave.mycstores.com`, so you can send `mycstores.com/engrave`.
 
 ### Emails
 - When a customer submits, you get an email (default **engravings@mycstores.com**; change it in Admin → **Settings**, several addresses allowed).
 - If the customer gave an email, they get a confirmation. They also get an email when you change their status to *Changes requested* (with your note), *Approved*, *Ready* or *Completed*, if the **Email the customer** box is ticked when you save.
-- Emails come from the Google account that deployed the script. A free Gmail account can send about 100 a day; Google Workspace 1,500. Admin → Settings shows how many are left today.
+- Admin → Settings says if emails are off (no `RESEND_API_KEY` / `MAIL_FROM`). Sent emails and any failures are listed in Resend → **Emails**.
 
 ### WhatsApp message template
-> Hi {name}! Your MYC STORES order #{order} is confirmed 🎉 Design your engraving here: {WEB APP URL}?order={order}
+> Hi {name}! Your MYC STORES order #{order} is confirmed 🎉 Design your engraving here: https://engrave.mycstores.com/?order={order}
 > Log in with the phone number from your order. You can save and come back any time before we approve it.
 
-## 6. Optional: your own address with Render
-Render shows the portal at your own address (e.g. `engrave.mycstores.com`). The app itself still runs on Google (orders stay in your sheet). Render only hosts the front page, which loads the Apps Script app inside it. The free static site plan is enough and never sleeps.
+## Data and backups
+- Orders, templates and uploaded artwork are in the Postgres database. **Export CSV** in the admin panel gives you every order as a spreadsheet.
+- Render backs up paid databases automatically (Render → **myc-engraving-db → Recovery**).
+- Deleting an order in the admin panel also deletes its uploaded artwork.
+- Server errors are in Render → **myc-engraving-studio → Logs**.
 
-1. Do sections 1–3 first and copy the **Web app URL** (ends in `/exec`).
-2. Go to https://render.com → **Get Started** → sign up with **GitHub** and allow access to the `myc-engraving-studio` repository.
-3. **New + → Blueprint** → pick `devmycstores/myc-engraving-studio`. Render reads `render.yaml` from the repo.
-4. It asks for **APPS_SCRIPT_URL**: paste the Web app URL → **Apply**.
-5. Wait until the service shows **Live** (about a minute). Test:
-   - `https://myc-engraving-studio.onrender.com/?order=1452`
-   - `https://myc-engraving-studio.onrender.com/admin` (admin panel)
-6. Your own address: Render → the service → **Settings → Custom Domains → Add** → `engrave.mycstores.com`. At your domain provider add the **CNAME** record Render shows (`engrave` → `myc-engraving-studio.onrender.com`). Render turns on HTTPS by itself once DNS works (minutes to a few hours).
-7. Apps Script → **Project Settings → Script properties** → add `PUBLIC_URL` = `https://engrave.mycstores.com`. Emails and links to customers then use your address.
-8. Use the new address in the WhatsApp template and the Shopify `/engrave` redirect.
+## Updating
+Every push to the `main` branch on GitHub redeploys the portal by itself (about 2 minutes). Orders stay in the database.
 
-Later: Render rebuilds by itself whenever the GitHub repo changes. A new Web app URL (a new deployment, not a new version) means changing **APPS_SCRIPT_URL** in Render → **Environment** and redeploying.
-
-Test on an iPhone (Safari) once it is live. If a browser blocks the inside page, the customer can still use the Web app URL directly.
+### Developers
+```
+npm install
+npm test                                   # server tests (Node 20+)
+ADMIN_KEY=local-admin-123 npm start        # http://localhost:3000 (no DATABASE_URL: orders kept in memory)
+DATABASE_URL=postgres://… npm start         # against a real Postgres
+TEST_DATABASE_URL=postgres://… npm test     # also run the tests against Postgres (it empties the tables)
+```
+- `npm run build` rebuilds `demo.html` after editing `App.html`.
+- `npm run build:assets` rebuilds `Assets.html` from `tools/source/` (product photos, design pictures, frames) and the perspective maths in `tools/planes.py`. Needs Python with Pillow.
 
 ## What customers do
 1. Enter order number + full phone number (it becomes +1868… automatically). The first visit claims the order; after that only the same phone number opens it.
@@ -95,8 +98,8 @@ Test on an iPhone (Safari) once it is live. If a browser blocks the inside page,
 - Every session, filter by status, search, preview of each item.
 - **History** at the bottom of each order: when it was started, submitted, and every status change.
 - **Export CSV**: every order and item as a spreadsheet file (opens in Excel / Google Sheets).
-- **Download PNG (1000×1000)**: a square, high-resolution picture of the finished item (product photo, colour, engraving in place) on white. It downloads straight away and is also saved in the Drive folder **MYC Engraving Mockups**. Use it for the customer's approval message or social posts.
-- **Laser file (SVG)**: saves the design, black, at the position's real width, to Drive.
+- **Download PNG (1000×1000)**: a square, high-resolution picture of the finished item (product photo, colour, engraving in place) on white. Use it for the customer's approval message or social posts.
+- **Laser file (SVG)**: downloads the design, black, at the position's real width.
   The text uses Google Fonts. Install them on the laser PC, or convert text to outlines in your design software:
   Abril Fatface, Playfair Display, Lobster, Italianno, Great Vibes, Montserrat.
 - Status flow: Draft → Submitted → Changes requested (customer sees your note and can edit) → Approved / Engraving / Ready / Completed (customer can no longer edit).
@@ -117,28 +120,14 @@ Test on an iPhone (Safari) once it is live. If a browser blocks the inside page,
 ## Security built in
 - **Customers:** an order opens only with the phone number it was started with (last 7 digits must match). After 6 wrong numbers the order is locked for 30 minutes. With the Shopify check on, the order must exist and the phone must match Shopify.
 - **Admin:** after 10 wrong admin codes, admin sign-in pauses for 15 minutes. Use a long code. Anyone with it can see every order.
-- **Spreadsheet:** names and notes that start with `=`, `+`, `-` or `@` are stored as plain text, so they cannot run as formulas.
+- **Admin code:** once you change it in the panel it is stored scrambled (hashed), never as plain text.
+- **CSV export:** text that starts with `=`, `@` and similar is escaped, so it cannot run as a formula in Excel.
+- **Files:** uploaded artwork links are long random addresses that cannot be guessed.
 - **Engraving text:** only letters (accents allowed), numbers, spaces and simple punctuation. Emoji are blocked because the laser fonts cannot engrave them.
 - **Uploads:** PNG, JPG, WEBP or PDF, up to 8 MB, at most 20 per order per hour.
-- **Limits:** up to 10 items per order. At most 120 new orders an hour can be started, which stops someone filling your sheet with fake orders.
+- **Limits:** up to 10 items per order. At most 120 new orders an hour can be started, which stops someone filling your database with fake orders.
 - Approved, Engraving, Ready and Completed orders can no longer be changed by the customer.
-- Errors are logged in Apps Script → **Executions**.
-
-## Updating the code later
-Edit in Apps Script, then **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. The URL stays the same.
-
-### Developers: GitHub → Apps Script
-The repository is set up for [clasp](https://github.com/google/clasp) (Google's command-line tool):
-```
-npm install
-npx clasp login
-npx clasp clone <SCRIPT_ID>        # once, creates .clasp.json (Script ID: Apps Script → Project Settings)
-npm test                           # server tests (Node 18+), runs Code.gs against fake Google services
-npm run push                       # tests, then uploads Code.gs, App.html, Assets.html, appsscript.json
-DEPLOYMENT_ID=<id> npm run deploy  # tests, upload, and update the live web app (same URL)
-```
-- `npm run build` rebuilds `demo.html` after editing `App.html`.
-- `npm run build:assets` rebuilds `Assets.html` from `tools/source/` (product photos, design pictures, frames) and the perspective maths in `tools/planes.py`. Needs Python with Pillow.
+- Errors are logged in Render → **Logs**.
 
 ## Engraving colours (shown in the preview)
 - Passport holder: **black** on every colour.

@@ -49,7 +49,7 @@ If Shopify is down, customers can still start (the order is marked "could not ch
 
 ## 5. Your links
 - Customer link: `<WEB APP URL>?order=1452` (the order number is pre-filled)
-- Admin: `<WEB APP URL>?page=admin`
+- Admin: `<WEB APP URL>?page=admin` (with Render: `https://engrave.mycstores.com/admin`)
 - Data: the **Sessions** and **Templates** tabs of the sheet. Customer uploads go to Drive folder **MYC Engraving Uploads**; laser files go to **MYC Engraving Laser Files**; 1000×1000 pictures go to **MYC Engraving Mockups**.
 
 Tip: Shopify → Online Store → Navigation → **URL Redirects**: `/engrave` → your web app URL, so you can send `mycstores.com/engrave`.
@@ -72,7 +72,7 @@ Render shows the portal at your own address (e.g. `engrave.mycstores.com`). The 
 4. It asks for **APPS_SCRIPT_URL**: paste the Web app URL → **Apply**.
 5. Wait until the service shows **Live** (about a minute). Test:
    - `https://myc-engraving-studio.onrender.com/?order=1452`
-   - `https://myc-engraving-studio.onrender.com/?page=admin`
+   - `https://myc-engraving-studio.onrender.com/admin` (admin panel)
 6. Your own address: Render → the service → **Settings → Custom Domains → Add** → `engrave.mycstores.com`. At your domain provider add the **CNAME** record Render shows (`engrave` → `myc-engraving-studio.onrender.com`). Render turns on HTTPS by itself once DNS works (minutes to a few hours).
 7. Apps Script → **Project Settings → Script properties** → add `PUBLIC_URL` = `https://engrave.mycstores.com`. Emails and links to customers then use your address.
 8. Use the new address in the WhatsApp template and the Shopify `/engrave` redirect.

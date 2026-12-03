@@ -6,7 +6,7 @@
 <title>MYC STORES · Engraving Studio</title>
 <meta name="description" content="Design the laser engraving for your MYC STORES order.">
 <meta name="theme-color" content="#18181b">
-<link rel="icon" href="favicon.png">
+<link rel="icon" href="/favicon.png">
 <style>
   html,body{margin:0;height:100%;background:#f7f8fa;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
   iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
@@ -16,13 +16,15 @@
 </style>
 </head>
 <body>
-<div class="wait" id="wait"><img src="logo.png" alt="MYC STORES">Loading the Engraving Studio…</div>
+<div class="wait" id="wait"><img src="/logo.png" alt="MYC STORES">Loading the Engraving Studio…</div>
 <noscript><p style="padding:20px">Please turn on JavaScript, or <a href="__APPS_SCRIPT_URL__">open the Engraving Studio directly</a>.</p></noscript>
 <script>
   // The portal runs on Google Apps Script; this page shows it at your own address.
-  // ?order=1452 and ?page=admin are passed through.
+  // ?order=1452 is passed through; /admin opens the admin panel.
   var APP = '__APPS_SCRIPT_URL__';
   var q = location.search.replace(/^\?/, '');
+  if (/^\/admin\/?$/i.test(location.pathname) && !/(^|&)page=/.test(q)) q = 'page=admin' + (q ? '&' + q : '');
+  if (/^\/admin/i.test(location.pathname)) document.title = 'Admin · MYC STORES Engraving Studio';
   var f = document.createElement('iframe');
   f.src = APP + (q ? (APP.indexOf('?') > -1 ? '&' : '?') + q : '');
   f.title = 'MYC STORES Engraving Studio';

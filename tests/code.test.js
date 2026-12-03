@@ -188,7 +188,7 @@ test('PUBLIC_URL is used for customer and admin links', () => {
   assert.equal(ctx.getConfig().url, 'https://engrave.mycstores.com');
   ctx.openSession('9009', '8685550123');
   ctx.saveSession('9009', '8685550123', { name: 'Al', email: 'al@example.com', items: [ITEM] }, true);
-  assert.match(mail[0].htmlBody, /https:\/\/engrave\.mycstores\.com\?page=admin/);
+  assert.match(mail[0].htmlBody, /https:\/\/engrave\.mycstores\.com\/admin\b/);
   assert.match(mail[1].htmlBody, /https:\/\/engrave\.mycstores\.com\?order=9009/);
   const bad = makeEnv({ props: { PUBLIC_URL: 'javascript:alert(1)' } });
   assert.match(bad.ctx.getConfig().url, /^https:\/\/script\.google\.com/);

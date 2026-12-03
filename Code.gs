@@ -488,7 +488,9 @@ function itemsHtml_(s) {
 function link_(order, admin) {
   var u = webUrl_();
   if (!u) return '';
-  return u + (admin ? '?page=admin' : '?order=' + encodeURIComponent(order));
+  // Your own address (Render) has a short /admin page; the Google address uses ?page=admin.
+  if (admin) return u + (u.indexOf('script.google.com') > -1 ? '?page=admin' : '/admin');
+  return u + '?order=' + encodeURIComponent(order);
 }
 function send_(to, subject, html, replyTo) {
   try {

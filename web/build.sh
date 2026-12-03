@@ -8,4 +8,5 @@ esac
 rm -rf web/dist && mkdir -p web/dist
 sed "s#__APPS_SCRIPT_URL__#$APPS_SCRIPT_URL#g" web/index.html > web/dist/index.html
 cp web/logo.png web/favicon.png web/dist/
+mkdir -p web/dist/admin && cp web/dist/index.html web/dist/admin/index.html   # /admin
 echo "Built web/dist for $APPS_SCRIPT_URL"

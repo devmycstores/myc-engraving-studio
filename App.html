@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MYC STORES · Engraving Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&family=Abril+Fatface&family=Playfair+Display:wght@400&family=Lobster&family=Italianno&family=Great+Vibes&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#18181b;--hover:#34343a;--muted:#71717a;--line:#e4e4e7;--surf:#f7f8fa;--ok:#15803d;--bad:#b91c1c;--brand:#f04e23}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--surf);color:var(--ink);font:16px/1.55 Inter,Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+.top{background:var(--ink);color:#fff;padding:14px max(4vw,16px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;line-height:1}
+.logo img{display:block;height:44px;width:auto}
+.logo span{font-size:11px;font-weight:600;line-height:1.3;color:#a1a1aa;padding-left:12px;border-left:1px solid #3f3f46;text-transform:uppercase;letter-spacing:.08em}
+.steps{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.steps span{font-size:13px;padding:6px 12px;border-radius:99px;color:#a1a1aa;border:1px solid #3f3f46}
+.steps span.on{background:#fff;color:var(--ink);border-color:#fff;font-weight:600}
+.steps span.done{color:#fff;border-color:#71717a}
+main{max-width:1180px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 80px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.8px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 4px;font-weight:800;letter-spacing:-.3px}
+.lead{color:var(--muted);margin:0 0 24px;max-width:62ch}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,30px);box-shadow:0 12px 40px rgba(0,0,0,.05)}
+label.f{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+.hint{font-size:13px;color:var(--muted);font-weight:400}
+input[type=text],input[type=tel],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;min-height:48px}
+textarea{min-height:84px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.opt:focus-within,.tc:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.field{margin-bottom:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn.wa{background:#1fa855;border-color:#1fa855}.btn.wa:hover{background:#178a45}
+.btn.small{min-height:40px;padding:0 14px;font-size:14px}
+.btn.danger{background:#fff;color:var(--bad);border-color:#fecaca}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:1em}
+.note{background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:15px}
+/* start */
+.start{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center}
+.start .art{border-radius:18px;background:radial-gradient(ellipse at 50% 40%,#fff 0,#eceef1 80%);border:1px solid var(--line);padding:12px;aspect-ratio:1}
+.start .art svg{width:100%;height:100%;display:block}
+.how{display:grid;gap:10px;margin:22px 0 0;padding:0;list-style:none;counter-reset:s}
+.how li{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:15px}
+.how li b{color:var(--ink)}
+.how li::before{counter-increment:s;content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+/* editor */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}
+.tab{flex:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer;text-align:left;font-size:14px}
+.tab small{display:block;color:var(--muted);font-size:12px}
+.tab.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tab.add{border-style:dashed;color:var(--muted)}
+.ed{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{position:sticky;top:16px}
+.stage .pv{background:radial-gradient(ellipse at 50% 40%,#fff 0,#eceef1 80%);border:1px solid var(--line);border-radius:18px;padding:10px;aspect-ratio:1.15}
+.stage .pv svg{width:100%;height:100%;display:block}
+.cap{margin-top:12px;font-size:14px;color:var(--muted)}
+.cap b{color:var(--ink)}
+.sec{padding:18px 0;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0;padding-top:0}
+.sec h3{font-size:15px;margin:0 0 10px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.opt{position:relative;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff;display:flex;gap:10px;align-items:center;min-height:48px;font-size:14px}
+.opt input,.tc input{position:absolute;opacity:0;pointer-events:none}
+.opt:has(input:checked),.tc:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt .t b{display:block;font-weight:600}
+.opt .t span{color:var(--muted);font-size:12px;line-height:1.3;display:block}
+.pimg{width:44px;height:44px;flex:none;border-radius:8px;background:#f1f2f4 center/contain no-repeat}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.tc{position:relative;border:1px solid var(--line);border-radius:14px;padding:8px;cursor:pointer;background:#fff;text-align:center;font-size:13px}
+.tc .ti{aspect-ratio:3/2;border-radius:9px;background:#fff center/contain no-repeat;border:1px solid #f0f0f2;margin-bottom:6px}
+.tc b{display:block;font-size:13px;line-height:1.25}
+.tc span{display:block;color:var(--muted);font-size:12px}
+.tc:has(input:checked)::after{content:"✓";position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;display:grid;place-items:center}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw label{position:relative;cursor:pointer;text-align:center;font-size:12px;color:var(--muted);width:58px}
+.sw input{position:absolute;opacity:0}
+.sw i{display:block;width:40px;height:40px;margin:0 auto 4px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.sw input:checked+i{box-shadow:0 0 0 2px var(--ink)}
+.sw input:checked~em{color:var(--ink);font-weight:600}
+.sw em{font-style:normal}
+.cnt{float:right;font-size:12px;color:var(--muted);font-weight:400}
+.drop{border:1.5px dashed #c4c4cc;border-radius:12px;padding:16px;text-align:center;color:var(--muted);font-size:14px}
+.drop img{max-height:110px;max-width:100%;display:block;margin:8px auto 0;border-radius:8px}
+.savebar{position:sticky;bottom:0;background:rgba(247,248,250,.94);backdrop-filter:blur(6px);border-top:1px solid var(--line);margin:24px calc(-1*max(4vw,16px)) 0;padding:12px max(4vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:5}
+.savebar .st{font-size:13px;color:var(--muted);margin-right:auto}
+/* review */
+.rv{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+.ri{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.ri:first-of-type{border-top:0}
+.ri .pv{background:#f1f2f4;border-radius:12px;aspect-ratio:1.15}
+.ri .pv svg{width:100%;height:100%;display:block}
+dl.spec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:6px 0 0;font-size:14px}
+dl.spec dt{color:var(--muted)}dl.spec dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:16px 0}
+.chk input{width:22px;height:22px;flex:none;margin-top:1px}
+.done{max-width:640px;margin:0 auto;text-align:center}
+.done .tick{width:64px;height:64px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;margin:0 auto 16px;font-size:30px}
+.done .row{justify-content:center;margin-top:18px}
+.mono{font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:18px}
+/* admin */
+.atabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.atabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 16px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px}
+.atabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kpis{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.kpi{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;min-height:44px;text-align:left}
+.kpi b{font-size:20px;display:block;line-height:1.1}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+#a-rows tr{cursor:pointer}#a-rows tr:hover{background:var(--surf)}
+#a-rows tr.sel{background:#f4f4f5}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap;background:#f4f4f5}
+.p-Draft{color:#52525b}.p-Submitted{background:#dbeafe;color:#1e40af}.p-Changes{background:#fef3c7;color:#92400e}
+.p-Approved{background:#e0e7ff;color:#3730a3}.p-Engraving{background:#fae8ff;color:#86198f}.p-Ready{background:#dcfce7;color:#166534}.p-Completed{background:#18181b;color:#fff}
+.adm{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.tbl{border:1px solid var(--line);border-radius:14px;overflow:hidden;overflow-x:auto}
+.det{position:sticky;top:16px}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+.trow{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.trow .ti{aspect-ratio:3/2;border-radius:8px;border:1px solid var(--line);background:#fff center/contain no-repeat}
+.ck{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin-right:14px;min-height:32px;cursor:pointer}
+.ck input{width:18px;height:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.demo{background:#fef3c7;color:#78350f;font-size:13px;text-align:center;padding:6px}
+@media(max-width:860px){.ed,.rv,.adm,.start{grid-template-columns:minmax(0,1fr)}.stage,.det{position:static}.start .art{order:-1;max-width:460px;width:100%;margin:0 auto}}
+@media(max-width:600px){.ri{grid-template-columns:minmax(0,1fr)}.steps{margin-left:0;width:100%;gap:4px}.steps span{font-size:12px;padding:5px 9px}
+ .trow{grid-template-columns:72px minmax(0,1fr)}.trow>:last-child{grid-column:1/-1}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.6em;color:var(--muted);font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<?!= include('Assets'); ?>
+</head>
+<body>
+<div id="demo" class="demo hidden">Preview mode: designs are saved in this browser only. The admin passcode here is <b>demo</b>.</div>
+<header class="top">
+  <div class="logo"><img src="data:image/webp;base64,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" alt="MYC STORES" width="100" height="44"><span>Engraving<br>Studio</span></div>
+  <nav class="steps" id="steps"><span>1 · Find order</span><span>2 · Design</span><span>3 · Review</span><span>4 · Send</span></nav>
+</header>
+
+<main>
+<section id="v-start" class="hidden">
+  <div class="start">
+    <div class="card">
+      <h1>Design your engraving</h1>
+      <p class="lead">Enter the order number from your MYC STORES confirmation and the phone number you ordered with. Your design saves as you go, so you can come back and edit it any time before we start engraving.</p>
+      <form id="f-start" novalidate>
+        <div class="field"><label class="f" for="s-order">Order number</label><input id="s-order" type="text" autocomplete="off" placeholder="e.g. 1452"></div>
+        <div class="field"><label class="f" for="s-phone">Phone number <span class="hint">· used on your order or WhatsApp</span></label><input id="s-phone" type="tel" autocomplete="tel" placeholder="e.g. +18685550123"></div>
+        <div class="field"><label class="f" for="s-name">Your name <span class="hint">· first visit only</span></label><input id="s-name" type="text" autocomplete="name"></div>
+        <button class="btn" type="submit" id="s-go">Start designing</button>
+        <div class="err" id="s-err" role="alert"></div>
+      </form>
+      <ol class="how">
+        <li><span><b>Pick a design</b> from our engraving templates, or upload your own.</span></li>
+        <li><span><b>Type your name or initials</b> and see it on your item in your colour.</span></li>
+        <li><span><b>Submit and send it to us</b> on WhatsApp or by email.</span></li>
+      </ol>
+    </div>
+    <div class="art" id="hero"></div>
+  </div>
+</section>
+
+<section id="v-edit" class="hidden">
+  <h1 id="e-title">Your design</h1>
+  <p class="lead" id="e-sub"></p>
+  <div class="note hidden" id="e-note"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="ed">
+    <div class="stage"><div class="pv" id="pv"></div><div class="cap" id="cap"></div></div>
+    <div class="card" id="form"></div>
+  </div>
+  <div class="savebar">
+    <span class="st" id="st">All changes saved</span>
+    <button class="btn ghost small" id="b-save" type="button">Save &amp; finish later</button>
+    <button class="btn small" id="b-rev" type="button">Review &amp; submit →</button>
+  </div>
+</section>
+
+<section id="v-review" class="hidden">
+  <h1>Review your engraving</h1>
+  <p class="lead">Check every letter carefully. We engrave exactly what you approve here.</p>
+  <div class="rv">
+    <div class="card" id="r-items"></div>
+    <div class="card">
+      <h2>Your details</h2>
+      <p class="hint" style="margin:0 0 14px">So we can reach you about this order.</p>
+      <div class="field"><label class="f" for="r-name">Name</label><input id="r-name" type="text" autocomplete="name"></div>
+      <div class="field"><label class="f" for="r-phone">WhatsApp number</label><input id="r-phone" type="tel" disabled></div>
+      <div class="field"><label class="f" for="r-email">Email <span class="hint">· optional</span></label><input id="r-email" type="email" autocomplete="email"></div>
+      <div class="field"><label class="f" for="r-notes">Anything else we should know? <span class="hint">· optional</span></label><textarea id="r-notes" maxlength="1000"></textarea></div>
+      <label class="chk"><input type="checkbox" id="r-ok"><span>I have checked the spelling, design and position. I understand engraving is permanent and cannot be changed once it starts.</span></label>
+      <div class="row"><button class="btn ghost" id="r-back" type="button">← Edit</button><button class="btn" id="r-sub" type="button" disabled>Submit design</button></div>
+      <div class="err" id="r-err" role="alert"></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-done" class="hidden">
+  <div class="card done">
+    <div class="tick">✓</div>
+    <h1 id="d-h">Design submitted</h1>
+    <p class="lead" id="d-lead" style="margin:0 auto"></p>
+    <div class="row">
+      <a class="btn wa" id="d-wa" target="_blank" rel="noopener">Send on WhatsApp</a>
+      <a class="btn ghost" id="d-mail" target="_blank" rel="noopener">Email engravings@mycstores.com</a>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost small" id="d-copy" type="button">Copy details</button>
+      <button class="btn ghost small" id="d-edit" type="button">Edit my design</button>
+    </div>
+    <div class="mono" id="d-text"></div>
+    <p class="hint" style="margin-top:14px">WhatsApp: +1 (868) 266-9037 · Email: engravings@mycstores.com</p>
+  </div>
+</section>
+
+<section id="v-login" class="hidden">
+  <div class="card" style="max-width:440px;margin:0 auto">
+    <h1>Admin</h1>
+    <p class="lead">Track engraving orders and choose which templates customers see.</p>
+    <form id="f-login"><div class="field"><label class="f" for="a-key">Passcode</label><input id="a-key" type="password" autocomplete="current-password"></div>
+    <button class="btn" type="submit">Open dashboard</button><div class="err" id="a-err" role="alert"></div></form>
+  </div>
+</section>
+
+<section id="v-admin" class="hidden">
+  <div class="row" style="justify-content:space-between;margin-bottom:14px">
+    <div class="atabs"><button type="button" data-at="orders" class="on">Orders</button><button type="button" data-at="tpl">Templates &amp; positions</button></div>
+    <div class="row"><button class="btn ghost small" id="a-ref" type="button">Refresh</button><button class="btn ghost small" id="a-out" type="button">Log out</button></div>
+  </div>
+  <div id="a-orders">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px"><h1 style="margin:0">Engraving orders</h1><input id="a-q" type="text" placeholder="Search order, name, text…" style="max-width:280px"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="adm">
+      <div class="tbl"><table class="stack"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Status</th><th>Updated</th></tr></thead><tbody id="a-rows"></tbody></table></div>
+      <div class="card det" id="a-det"><div class="empty">Select an order to see the design.</div></div>
+    </div>
+  </div>
+  <div id="a-tpl" class="hidden">
+    <h1>Templates &amp; positions</h1>
+    <p class="lead">Turn templates and engraving positions on or off for each product, and add new template designs. Changes show to customers straight away.</p>
+    <div class="adm">
+      <div class="card"><h2>Templates</h2><div id="t-list"></div></div>
+      <div>
+        <div class="card"><h2>Positions</h2><p class="hint" style="margin:0 0 6px">Engraving width is used for the laser file.</p><div id="p-list"></div></div>
+        <div class="row" style="margin:14px 0 20px"><button class="btn" id="t-save" type="button">Save changes</button><span class="hint" id="t-st"></span></div>
+        <div class="card"><h2>Add a new template</h2>
+          <p class="hint" style="margin:0 0 14px">Upload the design as a black-on-white PNG or JPG, like your other template files. Customers will see it on their item and type the details you ask for here.</p>
+          <div class="field"><label class="f" for="n-name">Template name</label><input id="n-name" type="text" maxlength="60" placeholder="e.g. Wreath monogram"></div>
+          <div class="field"><label class="f">Customer fills in</label><label class="ck"><input type="checkbox" id="n-fi" checked>Initials</label><label class="ck"><input type="checkbox" id="n-fn">Name</label></div>
+          <div class="field"><label class="f">Offer on</label><span id="n-prod"></span></div>
+          <div class="field"><label class="f" for="n-img">Design picture</label><input id="n-img" type="file" accept="image/png,image/jpeg,image/webp"><div class="drop" id="n-pv" style="margin-top:8px">No picture yet</div></div>
+          <button class="btn" id="n-add" type="button">Add template</button><div class="err" id="n-err"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ================= CONFIG ================= */
+const WA='18682669037', EMAIL='engravings@mycstores.com';
+const STATUSES=['Draft','Submitted','Changes requested','Approved','Engraving','Ready','Completed'];
+const LOCKED=['Approved','Engraving','Ready','Completed'];
+const AS=window.MYC_ASSETS||{products:{},thumbs:{},frames:{}};
+// Engraving widths (mm) are starting values: adjust them in Admin → Templates & positions
+const POS_MM={passport:{front:55},toiletry:{lid:80,front:80,corner:35}};
+const PRODUCTS={
+  passport:Object.assign({name:'Leather Passport Holder',short:'Passport holder',base:'Pink',
+    colours:{Purple:'#5b3d6e',Black:'#232326',Pink:'#e8a6a0',Brown:'#6e4631',Gray:'#8b8e93',Navy:'#1f2b47',Green:'#2f5b3e','Light Blue':'#9cc3de'}},AS.products.passport),
+  toiletry:Object.assign({name:"Men's Leather Toiletry Bag",short:'Toiletry bag',base:'Brown',
+    colours:{Black:'#2a2a2d',Brown:'#8a5232'}},AS.products.toiletry)
+};
+const FIELDS={initials:{label:'Initials'},line1:{label:'Name'}};
+// Built-in templates = the 8 MYC STORES designs. d(it,ink,bg,u) draws them centred on 0,0, about 260 units wide.
+const BUILTIN=[
+  {id:'t1',name:'Split monogram',tag:'Name & initials',f:['initials','line1'],lim:{initials:2,line1:20},ph:{initials:'AK',line1:'Ariana Khan'},d:dSplit},
+  {id:'t2',name:'Classic initials',tag:'Name or initials',f:['line1'],lim:{line1:10},ph:{line1:'JT'},lbl:{line1:'Name or initials'},d:dClassic},
+  {id:'t3',name:'Bold script',tag:'Name or initials',f:['line1'],lim:{line1:12},ph:{line1:'Aliyah'},lbl:{line1:'Name or initials'},d:dBold},
+  {id:'t4',name:'Crowned monogram',tag:'Name & initials',f:['initials','line1'],lim:{initials:3,line1:24},ph:{initials:'JC',line1:'Jeremiah Charles'},d:dCrown},
+  {id:'t5',name:'Signature & heart',tag:'Name or initials',f:['line1'],lim:{line1:16},ph:{line1:'Saphia.T.G'},lbl:{line1:'Name or initials'},d:dSignature},
+  {id:'t6',name:'Royal crest',tag:'Initial & name',f:['initials','line1'],lim:{initials:1,line1:12},ph:{initials:'D',line1:'DOMINIC'},lbl:{initials:'Initial',line1:'Name on the ribbon'},upper:{line1:true},d:(it,ink,bg,u)=>dFrame('crest',it,ink)},
+  {id:'t7',name:'Oval frame',tag:'Initial',f:['initials'],lim:{initials:1},ph:{initials:'A'},lbl:{initials:'Initial'},d:(it,ink,bg,u)=>dFrame('oval',it,ink)},
+  {id:'t8',name:'Script name',tag:'Name',f:['line1'],lim:{line1:20},ph:{line1:'John Doe'},d:dScript}
+];
+const ARTWORK={id:'art',name:'Your own design',tag:'Photo, logo or artwork',f:['art'],opt:['line1'],lim:{line1:24},ph:{},lbl:{line1:'Text to add (optional)'}};
+const KINDS=[{id:'simple',name:'Choose a template',sub:'Simple design · letters & numbers'},{id:'complex',name:'Upload your own',sub:'Photo, logo or complex design'}];
+
+/* ================= utils ================= */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime=iso=>{if(!iso)return '';const d=new Date(iso);return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800)}
+function hex2rgb(h){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]}
+function mix(h,t,a){const c=hex2rgb(h),d=hex2rgb(t);return'#'+c.map((v,i)=>Math.round(v+(d[i]-v)*a).toString(16).padStart(2,'0')).join('')}
+function lum(h){const[r,g,b]=hex2rgb(h);return(.2126*r+.7152*g+.0722*b)/255}
+function waDigits(p){let d=String(p||'').replace(/\D/g,'');if(d.length===7)d='1868'+d;else if(d.length===10&&d.startsWith('868'))d='1'+d;return d}
+// 868 555 0123 / 555 0123 / 1-868-555-0123 → +18685550123 (international format, no spaces)
+function fmtPhone(p){const d=waDigits(p);return d.length>=10?'+'+d:String(p||'').trim()}
+let uidN=0;const uid=()=>'u'+(++uidN);
+const P=id=>PRODUCTS[id]||PRODUCTS.passport;
+
+/* ================= text measuring ================= */
+const mctx=document.createElement('canvas').getContext('2d');
+function tw(txt,fam,size,ls){mctx.font=`${size}px ${fam}`;return mctx.measureText(txt).width+(ls||0)*Math.max(0,[...txt].length-1)}
+// largest font size so text fits maxW and its cap height (capK × size) fits maxH
+function fitSize(txt,fam,maxW,maxH,capK,lsEm){const w=tw(txt,fam,100,(lsEm||0)*100)/100||1;return Math.max(4,Math.min(maxW/w,maxH/capK))}
+function T_(x,y,s,txt,fam,fill,extra){return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${s.toFixed(1)}" font-family="${esc(fam)}" fill="${fill}" text-anchor="middle"${extra||''}>${esc(txt)}</text>`}
+const F={abril:"'Abril Fatface',Georgia,serif",play:"'Playfair Display',Georgia,serif",lob:"Lobster,cursive",ital:"Italianno,cursive",vibes:"'Great Vibes',cursive",mont:"Montserrat,Arial,sans-serif",mont600:"Montserrat,Arial,sans-serif"};
+const val=(it,t,f)=>(it[f]||'').trim()||(t.ph[f]||'');
+
+/* ================= template drawings ================= */
+function dSplit(it,ink,bg,u){
+  const t=BUILTIN[0];const I=[...val(it,t,'initials').toUpperCase()].slice(0,2),name=val(it,t,'line1');
+  const a=I[0]||'',b=I[1]||'';const gap=14;
+  let S=Math.min(200,250/((tw(a,F.abril,100)+tw(b,F.abril,100))/100+gap/100));S=Math.min(S,200);
+  const cap=.7*S,base=cap/2,band=.24*S;
+  const ns=Math.min(fitSize(name,F.mont,Math.max(120,(tw(a,F.abril,S)+tw(b,F.abril,S))*1.05),band*.62,.72,.32),S*.16);
+  return `<mask id="m${u}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="800"><rect x="-400" y="-400" width="800" height="800" fill="#fff"/><rect x="-400" y="${-band/2}" width="800" height="${band}" fill="#000"/></mask>
+   <g mask="url(#m${u})" fill="${ink}"><text x="${-gap/2}" y="${base}" font-size="${S}" font-family="${esc(F.abril)}" text-anchor="end">${esc(a)}</text>
+   <text x="${gap/2}" y="${base}" font-size="${S}" font-family="${esc(F.abril)}" text-anchor="start">${esc(b)}</text>
+   <rect x="-2.2" y="${-cap*.78}" width="4.4" height="${cap*1.56}"/></g>
+   ${T_(0,ns*.36,ns,name,F.mont,ink,` letter-spacing="${(ns*.32).toFixed(1)}" font-weight="500"`)}`;
+}
+function dClassic(it,ink){const t=BUILTIN[1],s=val(it,t,'line1');const S=fitSize(s,F.play,250,150,.71);
+  return T_(0,S*.71/2,S,s,F.play,'none',` stroke="${ink}" stroke-width="${(S*.018).toFixed(2)}" stroke-linejoin="round"`)}
+function dBold(it,ink,bg){const t=BUILTIN[2],s=val(it,t,'line1');const S=fitSize(s,F.lob,240,110,.72);const o=S*.035;
+  return T_(o,S*.36+o,S,s,F.lob,ink)+T_(0,S*.36,S,s,F.lob,bg,` stroke="${ink}" stroke-width="${(S*.025).toFixed(2)}" paint-order="stroke"`)}
+function dCrown(it,ink){const t=BUILTIN[3],I=val(it,t,'initials').toUpperCase(),name=val(it,t,'line1');
+  // Matches Design #4: same serif for initials and name, crown sitting on the first letter, name across the full width below
+  const fam=F.play,ck=.708,first=[...I][0]||'';
+  const cap=Math.min(118,230/((tw(I,fam,100)/100)/ck)),S=cap/ck,w=tw(I,fam,S),a1=tw(first,fam,S);
+  const cw=a1*1.22,ch=cw*.58,gap=cap*.03;
+  const ns=Math.min(cap*.2,(Math.max(w*1.1,150))/(tw(name,fam,100)/100||1));
+  const H=ch+gap+cap+cap*.5+ns*.25,yb=-H/2+ch+gap+cap;
+  const cx=-w/2+a1*.55,top=yb-cap-gap-ch;
+  return `${T_(0,yb,S,I,fam,ink)}
+   <g transform="translate(${(cx-cw/2).toFixed(1)} ${top.toFixed(1)}) scale(${(cw/100).toFixed(4)})" fill="${ink}"><path d="M16 58 L4 21.2 Q8 30 14.1 30 Q22 30 24.9 20 Q27 30 35.7 29.6 Q47 29 49.8 6.8 Q52 29 64 29.6 Q72 30 74 20 Q77 30 85 30 Q92 30 95.6 21.2 L83 58 Z"/><circle cx="3.6" cy="18.4" r="3.4"/><circle cx="24.9" cy="17" r="3.4"/><circle cx="49.8" cy="3.6" r="3.4"/><circle cx="74" cy="17" r="3.4"/><circle cx="96" cy="18.4" r="3.4"/></g>
+   ${T_(0,yb+cap*.5,ns,name,fam,ink)}`}
+function dSignature(it,ink){const t=BUILTIN[4],s=val(it,t,'line1');const S=fitSize(s,F.ital,215,100,.62),w=tw(s,F.ital,S),h=S*.3;
+  const x=-(w+h*1.4)/2;
+  return `<text x="${x.toFixed(1)}" y="${(S*.2).toFixed(1)}" font-size="${S.toFixed(1)}" font-family="${esc(F.ital)}" fill="${ink}">${esc(s)}</text>
+   <path transform="translate(${(x+w+h*.35).toFixed(1)} ${(-h*.55).toFixed(1)}) scale(${(h/12).toFixed(3)})" fill="${ink}" d="M6 11 C2.5 8.4 0 6.3 0 3.4 C0 1.5 1.5 0 3.3 0 C4.4 0 5.4.6 6 1.5 C6.6.6 7.6 0 8.7 0 C10.5 0 12 1.5 12 3.4 C12 6.3 9.5 8.4 6 11 Z"/>`}
+const FR={crest:{bx:95.6,by:64.7,bw:183.8,bh:207.2,lx:188.4,ly:158.9,ls:52,nx:187.2,ny:243.3},oval:{bx:115.3,by:65.6,bw:146.3,bh:198.8,lx:187.4,ly:166.9,ls:50}};
+function dFrame(kind,it,ink){const fr=FR[kind],a=AS.frames[kind];if(!a)return '';const t=BUILTIN[kind==='crest'?5:6];
+  const k=205/fr.bh,cx=fr.bx+fr.bw/2,cy=fr.by+fr.bh/2,L=val(it,t,'initials').toUpperCase().slice(0,1);
+  let banner='';
+  if(kind==='crest'){const nm=val(it,t,'line1').toUpperCase();
+    // name on the ribbon, spaced capitals like "DOMINIC" in Design #6
+    const bs=Math.min(6.6,62/((tw(nm,F.mont600,100,35)/100)||1));
+    banner=T_(fr.nx,fr.ny+bs*.36,bs,nm,F.mont600,ink,` letter-spacing="${(bs*.35).toFixed(2)}" font-weight="600"`)}
+  return `<g transform="scale(${k.toFixed(4)}) translate(${(-cx).toFixed(1)} ${(-cy).toFixed(1)})" fill="${ink}"><g transform="${esc(a.t)}"><path d="${a.d}"/></g>
+   ${T_(fr.lx,fr.ly+fr.ls*.25,fr.ls,L,F.vibes,ink)}${banner}</g>`}
+function dScript(it,ink){const t=BUILTIN[7],s=val(it,t,'line1');const S=fitSize(s,F.vibes,250,95,.62);return T_(0,S*.22,S,s,F.vibes,ink)}
+// pictures (custom templates, uploaded artwork) become "engraved" by turning dark pixels into ink
+function dImage(src,ink,u,w,h,y){if(!src)return `<rect x="${-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="8" fill="none" stroke="${ink}" stroke-dasharray="6 5"/>${T_(0,y+5,14,'Your design here',F.mont,ink)}`;
+  const [r,g,b]=hex2rgb(ink).map(v=>(v/255).toFixed(3));
+  return `<filter id="k${u}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} -.2126 -.7152 -.0722 0 1"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+   <image href="${esc(src)}" x="${-w/2}" y="${y-h/2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" filter="url(#k${u})"/>`}
+function dCustom(t,it,ink,u){return dImage(t.img,ink,u,260,190,0)}
+function dArt(it,ink,u){const s=(it.line1||'').trim();if(!s)return dImage(it.artPreview,ink,u,250,200,0);
+  const S=Math.min(fitSize(s,F.mont,240,26,.72),30);return dImage(it.artPreview,ink,u,240,160,-22)+T_(0,82,S,s,F.mont,ink,' font-weight="500"')}
+
+/* ================= settings (which templates / positions are offered) ================= */
+let CFG={settings:{},custom:[]};
+function allTemplates(){return BUILTIN.concat((CFG.custom||[]).map(c=>({id:c.id,name:c.name,tag:c.tag||c.fields.map(f=>FIELDS[f]?FIELDS[f].label:f).join(' & '),f:c.fields,lim:{initials:3,line1:24},ph:{},img:c.img,custom:true,on:c.on,products:c.products})))}
+function tplOn(t,pid){const s=(CFG.settings.tpl||{})[t.id];
+  if(t.custom)return t.on!==false&&(t.products||[]).includes(pid);
+  if(!s)return true;return s.on!==false&&(!s.products||s.products.includes(pid))}
+function offered(pid){return allTemplates().filter(t=>tplOn(t,pid))}
+function posOn(pid){const P_=P(pid);const s=((CFG.settings.pos||{})[pid])||{};const list=(P_.positions||[]).filter(p=>(s[p.id]||{}).on!==false);return list.length?list:(P_.positions||[]).slice(0,1)}
+function posMM(pid,id){const s=(((CFG.settings.pos||{})[pid])||{})[id]||{};return +s.mm||(POS_MM[pid]||{})[id]||60}
+function T(id){return id==='art'?ARTWORK:allTemplates().find(t=>t.id===id)||BUILTIN[0]}
+
+/* ================= product preview ================= */
+// Engraving colour per product + item colour (MYC STORES spec). Anything not listed falls back to an automatic tone.
+const INK={passport:{'*':'#111111'},toiletry:{Black:'#55565a',Brown:'#c9a14a'}};
+function inkFor(pid,colour,col){const m=INK[pid]||{};return m[colour]||m['*']||engr(col)}
+function engr(col){return lum(col)>.5?mix(col,'#120d0a',.72):mix(col,'#efe6dc',.55)}
+function designSVG(it,ink,bg,u){const t=T(it.template);
+  if(t.id==='art')return dArt(it,ink,u);if(t.custom)return dCustom(t,it,ink,u);return t.d(it,ink,bg,u)}
+function svgFor(it,opts={}){
+  const p=P(it.product),col=p.colours[it.colour]||Object.values(p.colours)[0],u=uid();
+  const list=p.positions||[],pos=list.find(q=>q.id===it.position)||list[0];
+  let tint='',filt='';
+  if(it.colour!==p.base&&p.lum){const k=Math.min(3,1/p.lum).toFixed(3),m=[.2126,.7152,.0722].map(v=>(v*k).toFixed(4)).join(' ');
+    tint=`<filter id="c${u}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${m} 0 0 ${m} 0 0 ${m} 0 0 0 0 0 1 0" result="g"/><feFlood flood-color="${col}"/><feBlend mode="multiply" in2="g"/><feComposite in2="SourceAlpha" operator="in"/></filter>`;filt=` filter="url(#c${u})"`}
+  let guides='';
+  if(opts.guides&&list.length>1){guides=posOn(it.product).map(q=>{const w=q.w,h=q.w*.78,on=q.id===pos.id;
+    const st=`fill="none" stroke="${on?'#f59e0b':'rgba(255,255,255,.75)'}" stroke-width="${on?2.5:1.5}" stroke-dasharray="7 6" vector-effect="non-scaling-stroke"`;
+    return q.m?`<rect transform="matrix(${q.m.join(' ')})" x="-130" y="-104" width="260" height="208" rx="10" ${st}/>`
+      :`<rect transform="translate(${q.x} ${q.y}) rotate(${q.rot})" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="8" ${st}/>`}).join('')}
+  const ink=inkFor(it.product,it.colour,col),sc=pos?pos.w/260:1;
+  // pos.m = perspective of the bag surface (fitted to the After Effects corner pins); otherwise flat rotate+scale
+  const place=pos&&(pos.m?`matrix(${pos.m.join(' ')})`:`translate(${pos.x} ${pos.y}) rotate(${pos.rot}) scale(${sc.toFixed(4)})`);
+  const deboss=`<filter id="e${u}" x="-10%" y="-10%" width="120%" height="120%"><feOffset in="SourceAlpha" dy="-1.1" result="a"/><feFlood flood-color="#000" flood-opacity=".38"/><feComposite in2="a" operator="in" result="sh"/><feOffset in="SourceAlpha" dy="1.1" result="b"/><feFlood flood-color="#fff" flood-opacity=".22"/><feComposite in2="b" operator="in" result="hi"/><feMerge><feMergeNode in="sh"/><feMergeNode in="hi"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  const des=pos?`<g transform="${place}" opacity=".93"><g filter="url(#e${u})">${designSVG(it,ink,col,u)}</g></g>`:'';
+  const m=Math.round(p.w*.07);
+  return `<svg viewBox="${-m} ${-m} ${p.w+2*m} ${p.h+2*m}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(p.short)} preview"><defs>${tint}${pos?deboss:''}</defs>
+   <ellipse cx="${p.w/2}" cy="${p.h*.94}" rx="${p.w*.36}" ry="${p.h*.025}" fill="#000" opacity=".1"/>
+   <image href="${p.img}" width="${p.w}" height="${p.h}"${filt}/>${guides}${des}</svg>`;
+}
+// ---- high-resolution mockup PNG (admin) ----
+// Fonts are embedded in the SVG so the text keeps its typeface when it is turned into a picture
+const MOCK_FONTS='https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Playfair+Display:wght@400&family=Lobster&family=Italianno&family=Great+Vibes&family=Montserrat:wght@500;600&display=block';
+let FONT_CSS=null;
+function b64(buf){const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)}
+function fontCSS(){return FONT_CSS||(FONT_CSS=(async()=>{
+  const css=await (await fetch(MOCK_FONTS)).text();
+  const blocks=css.split('/*').filter(b=>/^\s*latin \*\//.test(b)).map(b=>b.slice(b.indexOf('@font-face')));
+  const out=await Promise.all(blocks.map(async b=>{const m=b.match(/url\((https:[^)]+)\)/);if(!m)return '';
+    return b.replace(m[1],'data:font/woff2;base64,'+b64(await (await fetch(m[1])).arrayBuffer()))}));
+  return out.join('\n')})().catch(()=>{FONT_CSS=null;return ''}))}
+async function mockupPNG(it,size=1000){
+  const css=await fontCSS();
+  let svg=svgFor(it).replace('<svg ',`<svg width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet" `).replace('<defs>',`<defs><style>${css}</style>`);
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  await img.decode();await new Promise(r=>setTimeout(r,150));
+  const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');
+  g.fillStyle='#ffffff';g.fillRect(0,0,size,size);g.drawImage(img,0,0,size,size);
+  return c.toDataURL('image/png')}
+function fileSafe(x){return String(x||'').replace(/[\\/:*?"<>|·]+/g,'-').replace(/\s+/g,' ').trim()}
+// flat black design, real size, for the laser software
+function laserSVG(it){const t=T(it.template),mm=posMM(it.product,it.position),u=uid();
+  const fonts='https://fonts.googleapis.com/css2?family=Abril+Fatface&amp;family=Playfair+Display&amp;family=Lobster&amp;family=Italianno&amp;family=Great+Vibes&amp;family=Montserrat:wght@500;600&amp;display=swap';
+  return '<'+`?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${mm}mm" height="${(mm*.8).toFixed(1)}mm" viewBox="-130 -104 260 208"><style>@import url('${fonts}');</style><!-- ${esc(t.name)} · ${esc(P(it.product).short)} · ${esc(it.positionName||'')} · ${mm} mm wide -->${designSVG(it,'#000000','#ffffff',u)}</svg>`}
+
+/* ================= API (Apps Script, or local preview) ================= */
+const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
+const mock=(()=>{
+  const K='myc_engrave_demo_db',KS='myc_engrave_demo_cfg';
+  const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+  const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  const norm=o=>String(o||'').replace(/[#\s]/g,'').toUpperCase().slice(0,20);
+  const l4=p=>String(p||'').replace(/\D/g,'').slice(-4);
+  const pub=s=>{const o=JSON.parse(JSON.stringify(s));if(o.status!=='Changes requested')o.adminNotes='';return o};
+  const now=()=>new Date().toISOString();
+  const adm=k=>{if(k!=='demo')throw new Error('Wrong admin passcode.')};
+  return{
+    getConfig:()=>Object.assign({url:location.origin+location.pathname},load(KS,{settings:{},custom:[]})),
+    openSession(order,phone,name){order=norm(order);if(!order)throw new Error('Please enter your order number.');
+      if(l4(phone).length<4)throw new Error('Please enter the phone number used on your order.');
+      const db=load(K,{});let s=db[order];
+      if(s){if(l4(s.phone)!==l4(phone))throw new Error('That phone number does not match this order. Message us on WhatsApp if you need help.');return pub(s)}
+      s={order,name:name||'',phone,email:'',status:'Draft',items:[],notes:'',adminNotes:'',created:now(),updated:now(),submitted:''};db[order]=s;store(K,db);return pub(s)},
+    saveSession(order,phone,p,submit){const db=load(K,{});const s=db[norm(order)];if(!s)throw new Error('Session not found.');
+      if(l4(s.phone)!==l4(phone))throw new Error('Phone number does not match this order.');
+      if(LOCKED.includes(s.status))throw new Error('This order is already '+s.status.toLowerCase()+' and can no longer be edited. Please message us on WhatsApp.');
+      Object.assign(s,{name:p.name||s.name,email:p.email||'',items:p.items||[],notes:p.notes||'',updated:now()});
+      if(submit){s.status='Submitted';s.submitted=now()}store(K,db);return pub(s)},
+    uploadArt(order,phone,name,dataUrl){return{url:'',name}},
+    adminList(k){adm(k);return Object.values(load(K,{})).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''))},
+    adminUpdate(k,order,patch){adm(k);const db=load(K,{});const s=db[norm(order)];if(!s)throw new Error('Order not found.');
+      if(patch.status!=null)s.status=patch.status;if(patch.adminNotes!=null)s.adminNotes=patch.adminNotes;s.updated=now();store(K,db);return s},
+    adminDelete(k,order){adm(k);const db=load(K,{});delete db[norm(order)];store(K,db);return true},
+    adminSaveSettings(k,s){adm(k);const c=load(KS,{settings:{},custom:[]});c.settings={tpl:s.tpl||{},pos:s.pos||{}};store(KS,c);return c.settings},
+    adminSaveTemplate(k,t){adm(k);const c=load(KS,{settings:{},custom:[]});t=Object.assign({},t,{id:t.id||'c'+Date.now().toString(36)});
+      const i=c.custom.findIndex(x=>x.id===t.id);if(i>-1)c.custom[i]=t;else c.custom.push(t);store(KS,c);return c.custom},
+    adminDeleteTemplate(k,id){adm(k);const c=load(KS,{settings:{},custom:[]});c.custom=c.custom.filter(x=>x.id!==id);store(KS,c);return c.custom},
+    adminSaveFile(k,name,content){adm(k);return{url:URL.createObjectURL(new Blob([content],{type:'image/svg+xml'})),name}}
+  };
+})();
+function call(fn,...a){
+  if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error(e&&e.message||e)))[fn](...a));
+  return new Promise((res,rej)=>setTimeout(()=>{try{res(mock[fn](...a))}catch(e){rej(e)}},120));
+}
+
+/* ================= customer ================= */
+const S={session:null,phone:'',items:[],cur:0,dirty:false,saving:false,url:'',params:{}};
+function newItem(pid){pid=pid||'passport';const p=P(pid);const t=offered(pid)[0]||BUILTIN[0];
+  return{id:Math.random().toString(36).slice(2,9),product:pid,colour:pid==='passport'?'Navy':'Brown',kind:'simple',template:t.id,position:posOn(pid)[0].id,initials:'',line1:'',art:null,artPreview:'',notes:''}}
+function fix(it){const p=P(it.product);
+  if(!p.colours[it.colour])it.colour=Object.keys(p.colours)[0];
+  if(!posOn(it.product).some(q=>q.id===it.position))it.position=posOn(it.product)[0].id;
+  if(it.kind==='complex')it.template='art';
+  else if(!offered(it.product).some(t=>t.id===it.template))it.template=(offered(it.product)[0]||BUILTIN[0]).id;
+  return it}
+function decorate(it){const p=P(it.product),t=T(it.template),pos=(p.positions||[]).find(q=>q.id===it.position)||{name:''};
+  return Object.assign(it,{text:t.f.concat(t.opt||[]).filter(f=>f!=='art').map(f=>(it[f]||'').trim()).filter(Boolean).join(' / '),productName:p.short,templateName:t.name,positionName:pos.name,kindName:(KINDS.find(k=>k.id===it.kind)||KINDS[0]).name})}
+function show(v){
+  for(const s of['start','edit','review','done','login','admin'])$('#v-'+s).classList.toggle('hidden',s!==v);
+  const i=['start','edit','review','done'].indexOf(v);$('#steps').classList.toggle('hidden',i<0);
+  document.querySelectorAll('#steps span').forEach((e,j)=>{e.className=j===i?'on':j<i?'done':''});window.scrollTo(0,0)}
+
+function renderHero(){$('#hero').innerHTML=svgFor({product:'passport',colour:'Pink',template:'t1',position:'front',initials:'AK',line1:'Ariana Khan'})}
+async function startSubmit(e){
+  e.preventDefault();$('#s-err').textContent='';const b=$('#s-go');b.disabled=true;b.textContent='Opening…';
+  try{const phone=fmtPhone($('#s-phone').value);$('#s-phone').value=phone;
+    const s=await call('openSession',$('#s-order').value,phone,$('#s-name').value.trim());
+    S.session=s;S.phone=phone;S.items=(s.items||[]).map(x=>fix(Object.assign(newItem(x.product),x)));
+    if(!S.items.length)S.items=[newItem()];S.cur=0;S.dirty=false;
+    try{localStorage.setItem('myc_last',JSON.stringify({order:s.order,phone}))}catch(_){}
+    if(LOCKED.includes(s.status)){openDone(true);return}openEdit()}
+  catch(err){$('#s-err').textContent=err.message}
+  finally{b.disabled=false;b.textContent='Start designing'}}
+
+function openEdit(){const s=S.session;
+  $('#e-title').textContent='Order #'+s.order;
+  $('#e-sub').textContent=(s.name?s.name+' · ':'')+'Status: '+s.status+(s.updated?' · last saved '+fmtTime(s.updated):'');
+  $('#e-note').classList.toggle('hidden',!(s.status==='Changes requested'&&s.adminNotes));
+  $('#e-note').textContent=s.adminNotes?'Message from MYC STORES: '+s.adminNotes:'';
+  renderAll();setSt();show('edit')}
+function renderAll(){renderTabs();renderForm();renderPreview()}
+function renderTabs(){$('#tabs').innerHTML=S.items.map((it,i)=>`<button type="button" class="tab${i===S.cur?' on':''}" data-i="${i}">Item ${i+1}<small>${esc(P(it.product).short)} · ${esc(it.colour)}</small></button>`).join('')
+  +(S.items.length<10?`<button type="button" class="tab add" data-add="1">+ Add another item<small>if you ordered more than one</small></button>`:'')}
+const opt=(name,v,on,inner)=>`<label class="opt"><input type="radio" name="${name}" value="${esc(v)}"${on?' checked':''}>${inner}</label>`;
+function renderForm(){
+  const it=S.items[S.cur],p=P(it.product),t=T(it.template);let h='';
+  h+=`<div class="sec"><h3>Product</h3><div class="opts">${Object.entries(PRODUCTS).map(([k,v])=>opt('product',k,k===it.product,`<i class="pimg" style="background-image:url('${v.img}')"></i><span class="t"><b>${esc(v.short)}</b><span>${Object.keys(v.colours).length} colours</span></span>`)).join('')}</div></div>`;
+  h+=`<div class="sec"><h3>Colour of your item</h3><div class="sw">${Object.entries(p.colours).map(([k,c])=>`<label><input type="radio" name="colour" value="${esc(k)}"${k===it.colour?' checked':''}><i style="background:${c}"></i><em>${esc(k)}</em></label>`).join('')}</div></div>`;
+  h+=`<div class="sec"><h3>Engraving type <span class="hint">· match the add-on you bought</span></h3><div class="opts">${KINDS.map(k=>opt('kind',k.id,k.id===it.kind,`<span class="t"><b>${k.name}</b><span>${k.sub}</span></span>`)).join('')}</div></div>`;
+  if(it.kind==='simple'){
+    h+=`<div class="sec"><h3>Design template</h3><div class="tgrid">${offered(it.product).map(x=>`<label class="tc"><input type="radio" name="template" value="${esc(x.id)}"${x.id===it.template?' checked':''}><div class="ti" style="background-image:url('${esc(x.custom?x.img:AS.thumbs[x.id]||'')}')"></div><b>${esc(x.name)}</b><span>${esc(x.tag)}</span></label>`).join('')}</div></div>`}
+  const pl=posOn(it.product);
+  h+=`<div class="sec"><h3>Position</h3>${pl.length>1?`<div class="opts">${pl.map(q=>opt('position',q.id,q.id===it.position,`<span class="t"><b>${esc(q.name)}</b></span>`)).join('')}</div>`:`<p class="hint" style="margin:0">${esc(pl[0].name)}: the only engraving spot on this item.</p>`}</div>`;
+  h+=`<div class="sec"><h3>Your details for the engraving</h3>`;
+  for(const f of t.f.concat(t.opt||[])){
+    if(f==='art'){h+=`<div class="field"><label class="f" for="i-art">Logo, artwork or photo <span class="hint">· PNG or JPG, high quality, up to 8 MB</span></label>
+      <div class="drop" id="drop"><span>${it.art?esc(it.art.name)+' uploaded':'No file yet'}</span>${it.artPreview?`<img src="${esc(it.artPreview)}" alt="Your artwork">`:''}<div style="margin-top:10px"><input id="i-art" type="file" accept="image/png,image/jpeg,image/webp"></div></div></div>`;continue}
+    const v=it[f]||'',lim=(t.lim||{})[f]||24,lbl=(t.lbl||{})[f]||FIELDS[f].label;
+    h+=`<div class="field"><label class="f" for="i-${f}">${esc(lbl)} <span class="cnt" id="c-${f}">${[...v].length}/${lim}</span></label><input id="i-${f}" data-f="${f}" type="text" maxlength="${lim}" value="${esc(v)}" placeholder="${esc((t.ph||{})[f]||'')}" autocomplete="off"${f==='initials'||(t.upper||{})[f]?' style="text-transform:uppercase;letter-spacing:'+(f==='initials'?4:2)+'px"':''}></div>`}
+  if(t.custom)h+=`<p class="hint" style="margin:0">Our designer sets your details in this template's style. The preview shows the template design.</p>`;
+  h+=`</div><div class="sec"><div class="field" style="margin:0"><label class="f" for="i-notes">Notes for this item <span class="hint">· optional</span></label><textarea id="i-notes" data-f="notes" maxlength="500" placeholder="e.g. all capitals, make it as large as possible">${esc(it.notes||'')}</textarea></div>
+   ${S.items.length>1?`<div class="row" style="margin-top:14px"><button type="button" class="btn danger small" id="b-del">Remove item ${S.cur+1}</button></div>`:''}</div>`;
+  $('#form').innerHTML=h}
+function renderPreview(){const it=S.items[S.cur],p=P(it.product),t=T(it.template);
+  $('#pv').innerHTML=svgFor(it,{guides:true});
+  const pos=(p.positions||[]).find(q=>q.id===it.position)||{name:''};
+  const empty=t.f.some(f=>f!=='art'&&!(it[f]||'').trim());
+  $('#cap').innerHTML=`<b>${esc(p.name)}</b> · ${esc(it.colour)} · ${esc(t.name)} · ${esc(pos.name)}${empty?'<br>Showing sample text until you type yours.':''}`}
+function setSt(){$('#st').textContent=S.saving?'Saving…':S.dirty?'Unsaved changes':'All changes saved'+(S.session&&S.session.updated?' · '+fmtTime(S.session.updated):'')}
+let autoT;
+function changed(){S.dirty=true;setSt();clearTimeout(autoT);autoT=setTimeout(()=>save(false,true),2500)}
+function payload(){return{name:S.session.name,phone:S.phone,email:S.session.email||'',notes:S.session.notes||'',
+  items:S.items.map(it=>{const o=decorate({...it});if(GAS&&String(o.artPreview||'').length>20000)o.artPreview='';return o})}}
+async function save(submit,quiet){
+  clearTimeout(autoT);if(S.saving)return false;S.saving=true;setSt();
+  try{const s=await call('saveSession',S.session.order,S.phone,payload(),!!submit);
+    S.session=Object.assign(S.session,s,{items:S.session.items});S.dirty=false;
+    if(!quiet)toast(submit?'Design submitted':'Saved. Open the same link to come back.');return true}
+  catch(err){toast(err.message);if(submit)$('#r-err').textContent=err.message;return false}
+  finally{S.saving=false;if(!$('#v-edit').classList.contains('hidden'))setSt()}}
+function onFormChange(e){const it=S.items[S.cur],tg=e.target;if(tg.type!=='radio')return;const n=tg.name,v=tg.value;
+  if(n==='product'){it.product=v;it.position='';}
+  else if(n==='kind'){it.kind=v;it.template=v==='complex'?'art':''}
+  else it[n]=v;
+  fix(it);renderAll();changed()}
+function onFormInput(e){const tg=e.target,f=tg.dataset.f;if(!f)return;const it=S.items[S.cur];let v=tg.value;
+  if(f!=='initials'&&(T(it.template).upper||{})[f]&&v!==v.toUpperCase()){v=v.toUpperCase();tg.value=v}
+  if(f==='initials'){v=v.toUpperCase().replace(/[^A-Z0-9&]/g,'');if(v!==tg.value)tg.value=v}
+  it[f]=v;const c=$('#c-'+f);if(c)c.textContent=[...v].length+'/'+(T(it.template).lim||{})[f];
+  renderPreview();changed()}
+function readFile(file){return new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=j;fr.readAsDataURL(file)})}
+function shrink(src,max,type){return new Promise(r=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k)||1;c.height=Math.round(im.height*k)||1;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);try{r(c.toDataURL(type||'image/jpeg',.85))}catch(e){r('')}};im.onerror=()=>r('');im.src=src})}
+async function onArt(file){if(!file)return;if(file.size>8*1024*1024){toast('File is larger than 8 MB');return}
+  const it=S.items[S.cur];$('#drop span').textContent='Uploading…';
+  const dataUrl=await readFile(file);it.artPreview=await shrink(dataUrl,320);
+  try{const up=await call('uploadArt',S.session.order,S.phone,file.name,dataUrl);it.art={name:file.name,url:up.url||''};renderForm();renderPreview();save(false,true);toast('Artwork uploaded')}
+  catch(err){toast(err.message);renderForm()}}
+function validate(){for(let i=0;i<S.items.length;i++){const it=S.items[i],t=T(it.template);
+  for(const f of t.f){if(f==='art'?!it.art:!String(it[f]||'').trim())return{i,msg:`Item ${i+1}: please add ${f==='art'?'your artwork':((t.lbl||{})[f]||FIELDS[f].label).toLowerCase()}.`}}}return null}
+
+function specRows(it){decorate(it);const t=T(it.template);
+  const rows=[['Item',P(it.product).name],['Colour',it.colour],['Design',t.name],['Position',it.positionName]];
+  for(const f of t.f.concat(t.opt||[])){if(f==='art')rows.push(['Artwork',it.art?it.art.name:'(none)']);else if(it[f]||t.f.includes(f))rows.push([(t.lbl||{})[f]||FIELDS[f].label,it[f]||'(empty)'])}
+  if(it.notes)rows.push(['Notes',it.notes]);return rows}
+function openReview(){const bad=validate();
+  if(bad){S.cur=bad.i;renderAll();toast(bad.msg);return}
+  $('#r-items').innerHTML=`<h2>${S.items.length} item${S.items.length>1?'s':''} · Order #${esc(S.session.order)}</h2>`+S.items.map((it,i)=>`<div class="ri"><div class="pv">${svgFor(it)}</div><div><b>Item ${i+1}</b><dl class="spec">${specRows(it).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div>`).join('');
+  $('#r-name').value=S.session.name||'';$('#r-phone').value=S.phone;$('#r-email').value=S.session.email||'';$('#r-notes').value=S.session.notes||'';
+  $('#r-ok').checked=false;$('#r-sub').disabled=true;$('#r-err').textContent='';show('review')}
+async function submitDesign(){S.session.name=$('#r-name').value.trim();S.session.email=$('#r-email').value.trim();S.session.notes=$('#r-notes').value.trim();
+  if(!S.session.name){$('#r-err').textContent='Please add your name.';return}
+  const b=$('#r-sub');b.disabled=true;b.textContent='Submitting…';const ok=await save(true);
+  b.textContent='Submit design';b.disabled=!$('#r-ok').checked;if(ok)openDone(false)}
+const custLink=o=>S.url+(S.url.includes('?')?'&':'?')+'order='+encodeURIComponent(o);
+function messageText(){const s=S.session;
+  const L=[`Hi MYC STORES! My engraving design for order #${s.order} is ready.`,'',`Name: ${s.name||''}`,`Phone: ${S.phone}`];
+  if(s.email)L.push(`Email: ${s.email}`);
+  S.items.forEach((it,i)=>{L.push('',`Item ${i+1}:`);specRows(it).forEach(([k,v])=>L.push(`• ${k}: ${v}`))});
+  if(s.notes)L.push('',`Notes: ${s.notes}`);L.push('',`View / edit my design: ${custLink(s.order)}`);return L.join('\n')}
+function openDone(locked){const txt=messageText();$('#d-text').textContent=txt;
+  $('#d-wa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt);
+  $('#d-mail').href='mailto:'+EMAIL+'?subject='+encodeURIComponent('Engraving design – Order #'+S.session.order)+'&body='+encodeURIComponent(txt);
+  const st=S.session.status;
+  $('#d-h').textContent=locked?'Order #'+S.session.order+' is '+st.toLowerCase():st==='Submitted'?'Design submitted':'Your design';
+  $('#d-lead').textContent=locked?'We have approved your design and it can no longer be edited here. Message us on WhatsApp if something needs to change.':'Now send it to us so we can confirm and start engraving. You can still edit your design from your link until we approve it.';
+  $('#d-edit').classList.toggle('hidden',locked);show('done')}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Copied')}catch(e){toast('Select the text and copy it')}}
+
+/* ================= admin ================= */
+const A={key:'',list:[],filter:'',q:'',sel:'',tab:'orders',draft:null,newImg:''};
+async function adminLoad(){try{A.list=await call('adminList',A.key);renderAdmin();return true}catch(err){$('#a-err').textContent=err.message;return false}}
+function renderAdmin(){
+  const counts={};A.list.forEach(s=>counts[s.status]=(counts[s.status]||0)+1);
+  $('#kpis').innerHTML=`<button class="kpi${A.filter===''?' on':''}" data-st=""><b>${A.list.length}</b><span>All</span></button>`+STATUSES.map(st=>`<button class="kpi${A.filter===st?' on':''}" data-st="${esc(st)}"><b>${counts[st]||0}</b><span>${esc(st)}</span></button>`).join('');
+  const q=A.q.toLowerCase();
+  const rows=A.list.filter(s=>(!A.filter||s.status===A.filter)&&(!q||JSON.stringify([s.order,s.name,s.phone,s.email,(s.items||[]).map(i=>[i.text,i.templateName])]).toLowerCase().includes(q)));
+  $('#a-rows').innerHTML=rows.length?rows.map(s=>`<tr data-o="${esc(s.order)}"${s.order===A.sel?' class="sel"':''}><td><b>#${esc(s.order)}</b></td><td>${esc(s.name||'–')}<br><span class="hint">${esc(fmtPhone(s.phone))}</span></td>
+    <td>${(s.items||[]).length?s.items.map(i=>esc((i.productName||P(i.product).short)+' · '+(i.templateName||'')+' · '+(i.text!=null?i.text:[i.initials,i.line1].filter(Boolean).join(' / ')))).join('<br>'):'<span class="hint">Nothing yet</span>'}</td>
+    <td><span class="pill p-${esc(String(s.status).split(' ')[0])}">${esc(s.status)}</span></td><td class="hint">${esc(fmtTime(s.updated))}</td></tr>`).join('')
+   :`<tr><td colspan="5" class="empty">${A.filter||A.q?'No orders match.':'No orders yet. Sessions appear here as soon as a customer enters their order number.'}</td></tr>`;
+  renderDetail()}
+function renderDetail(){const s=A.list.find(x=>x.order===A.sel),d=$('#a-det');
+  if(!s){d.innerHTML='<div class="empty">Select an order to see the design.</div>';return}
+  const link=custLink(s.order),items=(s.items||[]).map(x=>fix(Object.assign(newItem(x.product),x)));
+  d.innerHTML=`<div class="row" style="justify-content:space-between"><h2>#${esc(s.order)}</h2><span class="pill p-${esc(String(s.status).split(' ')[0])}">${esc(s.status)}</span></div>
+   <dl class="spec"><dt>Name</dt><dd>${esc(s.name||'–')}</dd><dt>Phone</dt><dd>${esc(fmtPhone(s.phone))}</dd><dt>Email</dt><dd>${esc(s.email||'–')}</dd><dt>Started</dt><dd>${esc(fmtTime(s.created))}</dd><dt>Submitted</dt><dd>${esc(fmtTime(s.submitted)||'–')}</dd><dt>Updated</dt><dd>${esc(fmtTime(s.updated))}</dd></dl>
+   ${s.notes?`<p class="note" style="margin-top:12px">${esc(s.notes)}</p>`:''}
+   ${items.map((it,i)=>`<div class="ri" style="grid-template-columns:150px minmax(0,1fr)"><div class="pv">${svgFor(it)}</div><div><b>Item ${i+1}</b><dl class="spec">${specRows(it).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${k==='Artwork'&&it.art&&/^https:\/\//.test(it.art.url||'')?`<a href="${esc(it.art.url)}" target="_blank" rel="noopener">${esc(v)}</a>`:esc(v)}</dd>`).join('')}</dl>
+     <div class="row" style="margin-top:10px;gap:8px"><button class="btn ghost small" type="button" data-png="${i}">Download PNG (1000×1000)</button><button class="btn ghost small" type="button" data-laser="${i}">Laser file (SVG)</button></div><span class="hint" id="lz-${i}"></span></div></div>`).join('')||'<p class="hint">No items designed yet.</p>'}
+   <div class="sec"><div class="field"><label class="f" for="d-st">Status</label><select id="d-st">${STATUSES.map(x=>`<option${x===s.status?' selected':''}>${esc(x)}</option>`).join('')}</select></div>
+   <div class="field"><label class="f" for="d-an">Notes <span class="hint">· shown to the customer only when status is "Changes requested"</span></label><textarea id="d-an">${esc(s.adminNotes||'')}</textarea></div>
+   <div class="row"><button class="btn small" id="d-save" type="button">Save</button>
+   <a class="btn wa small" target="_blank" rel="noopener" href="https://wa.me/${esc(waDigits(s.phone))}?text=${encodeURIComponent('Hi '+(s.name||'')+', this is MYC STORES about your engraving for order #'+s.order+'. You can view or edit your design here: '+link)}">WhatsApp customer</a>
+   <button class="btn ghost small" id="d-link" type="button">Copy customer link</button><button class="btn danger small" id="d-del" type="button">Delete</button></div><div class="err" id="d-err"></div></div>`;
+  $('#d-save').onclick=async()=>{try{const u=await call('adminUpdate',A.key,s.order,{status:$('#d-st').value,adminNotes:$('#d-an').value});Object.assign(s,u);renderAdmin();toast('Saved')}catch(e){$('#d-err').textContent=e.message}};
+  $('#d-link').onclick=()=>copy(link);
+  $('#d-del').onclick=async e=>{const b=e.currentTarget;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again to delete';return}
+    try{await call('adminDelete',A.key,s.order);A.list=A.list.filter(x=>x!==s);A.sel='';renderAdmin();toast('Deleted')}catch(err){$('#d-err').textContent=err.message}};
+  d.querySelectorAll('[data-png]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.png,it=items[i],o=$('#lz-'+i);o.textContent='Making picture…';b.disabled=true;
+    try{const url=await mockupPNG(it,1000),name=fileSafe(`Order ${s.order} - item ${i+1} - ${it.productName||''} ${it.colour||''} - ${it.templateName||''} - ${it.positionName||''}`)+'.png';
+      const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+      if(GAS){const r=await call('adminSaveImage',A.key,name,url);o.innerHTML=`Downloaded · <a href="${esc(r.url)}" target="_blank" rel="noopener">also saved in Drive</a>`}
+      else o.textContent='Downloaded '+name}
+    catch(err){o.textContent='Could not make the picture: '+(err.message||err)}finally{b.disabled=false}});
+  d.querySelectorAll('[data-laser]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.laser,it=items[i],o=$('#lz-'+i);o.textContent='Saving…';
+    try{const r=await call('adminSaveFile',A.key,`Order ${s.order} - item ${i+1} - ${it.templateName}.svg`,laserSVG(it));
+      o.innerHTML=`<a href="${esc(r.url)}" target="_blank" rel="noopener">Open ${GAS?'in Drive':'file'}</a>`}catch(err){o.textContent=err.message}})}
+
+/* ---- templates & positions admin ---- */
+function renderTplAdmin(){
+  const st=A.draft;const prods=Object.entries(PRODUCTS);
+  $('#t-list').innerHTML=allTemplates().map(t=>{const s=t.custom?{on:t.on!==false,products:t.products||[]}:(st.tpl[t.id]||{on:true,products:Object.keys(PRODUCTS)});
+    return `<div class="trow" data-t="${esc(t.id)}"><div class="ti" style="background-image:url('${esc(t.custom?t.img:AS.thumbs[t.id]||'')}')"></div>
+     <div><b>${esc(t.name)}</b> <span class="hint">· ${esc(t.tag)}${t.custom?' · added by you':''}</span><div style="margin-top:4px">
+     <label class="ck"><input type="checkbox" data-k="on"${s.on!==false?' checked':''}>Offered</label>
+     ${prods.map(([k,v])=>`<label class="ck"><input type="checkbox" data-p="${k}"${(s.products||[]).includes(k)?' checked':''}>${esc(v.short)}</label>`).join('')}</div></div>
+     <div>${t.custom?`<button class="btn danger small" type="button" data-del="${esc(t.id)}">Delete</button>`:''}</div></div>`}).join('');
+  $('#p-list').innerHTML=prods.map(([k,v])=>`<div class="sec"><h3>${esc(v.name)}</h3>${(v.positions||[]).map(q=>{const s=(st.pos[k]||{})[q.id]||{};
+    return `<div class="row" style="margin-bottom:8px" data-pp="${k}" data-pq="${esc(q.id)}"><label class="ck" style="flex:1"><input type="checkbox" data-k="on"${s.on!==false?' checked':''}>${esc(q.name)}</label>
+     <label class="hint">Width <input type="number" data-k="mm" min="5" max="300" value="${esc(s.mm||posMM(k,q.id))}" style="width:90px;min-height:40px;padding:6px 10px;display:inline-block"> mm</label></div>`}).join('')}</div>`).join('');
+  $('#n-prod').innerHTML=prods.map(([k,v])=>`<label class="ck"><input type="checkbox" data-np="${k}" checked>${esc(v.short)}</label>`).join('')}
+function readTplDraft(){const st={tpl:{},pos:{}};const customs=[];
+  document.querySelectorAll('#t-list .trow').forEach(r=>{const id=r.dataset.t,on=r.querySelector('[data-k=on]').checked,products=[...r.querySelectorAll('[data-p]')].filter(x=>x.checked).map(x=>x.dataset.p);
+    if(id.startsWith('t'))st.tpl[id]={on,products};else customs.push({id,on,products})});
+  document.querySelectorAll('#p-list [data-pp]').forEach(r=>{const p=r.dataset.pp,q=r.dataset.pq;(st.pos[p]=st.pos[p]||{})[q]={on:r.querySelector('[data-k=on]').checked,mm:+r.querySelector('[data-k=mm]').value||undefined}});
+  return{st,customs}}
+async function saveTplAdmin(){const {st,customs}=readTplDraft();const out=$('#t-st');out.textContent='Saving…';
+  for(const p of Object.keys(PRODUCTS)){
+    const anyPos=Object.values(st.pos[p]||{}).some(x=>x.on);if(!anyPos){out.textContent='Keep at least one position on for each product.';return}}
+  try{CFG.settings=await call('adminSaveSettings',A.key,st);
+    for(const c of customs){const t=(CFG.custom||[]).find(x=>x.id===c.id);if(t&&(t.on!==c.on||JSON.stringify(t.products)!==JSON.stringify(c.products)))CFG.custom=await call('adminSaveTemplate',A.key,Object.assign({},t,c))}
+    A.draft=JSON.parse(JSON.stringify({tpl:CFG.settings.tpl||{},pos:CFG.settings.pos||{}}));renderTplAdmin();out.textContent='Saved · customers see this now';toast('Saved')}
+  catch(e){out.textContent=e.message}}
+async function addTemplate(){const err=$('#n-err');err.textContent='';
+  const name=$('#n-name').value.trim(),fields=[$('#n-fi').checked&&'initials',$('#n-fn').checked&&'line1'].filter(Boolean),products=[...document.querySelectorAll('[data-np]')].filter(x=>x.checked).map(x=>x.dataset.np);
+  if(!name){err.textContent='Give the template a name.';return}if(!fields.length){err.textContent='Choose what the customer fills in.';return}
+  if(!products.length){err.textContent='Choose at least one product.';return}if(!A.newImg){err.textContent='Add the design picture.';return}
+  try{CFG.custom=await call('adminSaveTemplate',A.key,{name,tag:fields.map(f=>FIELDS[f].label).join(' & '),fields,products,on:true,img:A.newImg});
+    $('#n-name').value='';A.newImg='';$('#n-img').value='';$('#n-pv').textContent='No picture yet';renderTplAdmin();toast('Template added')}
+  catch(e){err.textContent=e.message}}
+async function onNewImg(file){if(!file)return;const src=await readFile(file);let m=420,out='';
+  while(m>=160){out=await shrink(src,m,'image/jpeg');if(out.length<45000)break;m-=60}
+  A.newImg=out;$('#n-pv').innerHTML=out?`<img src="${esc(out)}" alt="New template">`:'Could not read that picture'}
+function adminTab(t){A.tab=t;document.querySelectorAll('.atabs button').forEach(b=>b.classList.toggle('on',b.dataset.at===t));
+  $('#a-orders').classList.toggle('hidden',t!=='orders');$('#a-tpl').classList.toggle('hidden',t!=='tpl');
+  if(t==='tpl'){A.draft=JSON.parse(JSON.stringify({tpl:CFG.settings.tpl||{},pos:CFG.settings.pos||{}}));renderTplAdmin()}}
+
+/* ================= wiring ================= */
+$('#f-start').addEventListener('submit',startSubmit);
+$('#form').addEventListener('change',e=>{if(e.target.id==='i-art')onArt(e.target.files[0]);else onFormChange(e)});
+$('#form').addEventListener('input',onFormInput);
+$('#form').addEventListener('click',e=>{if(e.target.id==='b-del'){S.items.splice(S.cur,1);S.cur=Math.max(0,S.cur-1);renderAll();changed()}});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;
+  if(b.dataset.add){const prev=S.items[S.cur];S.items.push(fix(Object.assign(newItem(prev.product),{colour:prev.colour})));S.cur=S.items.length-1;changed()}
+  else S.cur=+b.dataset.i;renderAll()});
+$('#b-save').onclick=()=>save(false);
+$('#b-rev').onclick=openReview;
+$('#r-back').onclick=()=>{renderAll();show('edit')};
+$('#r-ok').onchange=e=>{$('#r-sub').disabled=!e.target.checked};
+$('#r-sub').onclick=submitDesign;
+$('#d-copy').onclick=()=>copy($('#d-text').textContent);
+$('#d-edit').onclick=openEdit;
+window.addEventListener('beforeunload',e=>{if(S.dirty){save(false,true);e.preventDefault();e.returnValue=''}});
+$('#f-login').addEventListener('submit',async e=>{e.preventDefault();$('#a-err').textContent='';A.key=$('#a-key').value;
+  if(await adminLoad()){try{sessionStorage.setItem('myc_admin',A.key)}catch(_){}show('admin')}});
+$('#kpis').addEventListener('click',e=>{const b=e.target.closest('.kpi');if(b){A.filter=b.dataset.st;renderAdmin()}});
+$('#a-q').addEventListener('input',e=>{A.q=e.target.value;renderAdmin()});
+$('#a-rows').addEventListener('click',e=>{const r=e.target.closest('tr[data-o]');if(r){A.sel=r.dataset.o;renderAdmin();if(innerWidth<860)$('#a-det').scrollIntoView({behavior:'smooth'})}});
+$('#a-ref').onclick=async()=>{await adminLoad();try{CFG=Object.assign(CFG,await call('getConfig'))}catch(_){}if(A.tab==='tpl')adminTab('tpl');toast('Updated')};
+$('#a-out').onclick=()=>{try{sessionStorage.removeItem('myc_admin')}catch(_){}A.key='';$('#a-key').value='';show('login')};
+document.querySelector('.atabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)adminTab(b.dataset.at)});
+$('#t-save').onclick=saveTplAdmin;
+$('#n-add').onclick=addTemplate;
+$('#n-img').onchange=e=>onNewImg(e.target.files[0]);
+$('#t-list').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again to delete';return}
+  try{CFG.custom=await call('adminDeleteTemplate',A.key,b.dataset.del);renderTplAdmin();toast('Template deleted')}catch(err){toast(err.message)}});
+
+function rerender(){if(!$('#v-start').classList.contains('hidden'))renderHero();if(!$('#v-edit').classList.contains('hidden'))renderPreview();
+  if(!$('#v-review').classList.contains('hidden'))openReview();if(!$('#v-admin').classList.contains('hidden')&&A.sel)renderDetail()}
+async function boot(params){
+  S.params=params||{};
+  try{const c=await call('getConfig');S.url=c.url;CFG={settings:c.settings||{},custom:c.custom||[]}}catch(e){S.url=location.href.split('?')[0]}
+  if(!GAS)$('#demo').classList.remove('hidden');
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(rerender);
+  if(S.params.page==='admin'){let k='';try{k=sessionStorage.getItem('myc_admin')||''}catch(_){}
+    if(k){A.key=k;if(await adminLoad()){show('admin');return}}show('login');return}
+  renderHero();
+  let last={};try{last=JSON.parse(localStorage.getItem('myc_last'))||{}}catch(_){}
+  $('#s-order').value=S.params.order||last.order||'';
+  $('#s-phone').addEventListener('blur',e=>{e.target.value=fmtPhone(e.target.value)});
+  if(last.order&&(!S.params.order||String(S.params.order).replace(/[#\s]/g,'').toUpperCase()===last.order))$('#s-phone').value=fmtPhone(last.phone||'');
+  show('start')}
+if(GAS&&google.script.url)google.script.url.getLocation(l=>boot(l.parameter));
+else boot(Object.fromEntries(new URLSearchParams(location.search)));
+}
+</script>
+</body>
+</html>

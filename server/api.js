@@ -8,8 +8,10 @@
  *   RESEND_API_KEY       Resend key for emails (optional; no emails without it)
  *   MAIL_FROM            sender, e.g. "MYC STORES <engravings@mycstores.com>" (domain verified in Resend)
  *   PUBLIC_URL           optional, your address, e.g. https://engrave.mycstores.com (used in email links)
- *   SHOPIFY_STORE        optional, e.g. mycstores.myshopify.com   } turn on order checking
- *   SHOPIFY_TOKEN        optional, Admin API token with read_orders } against Shopify
+ *   SHOPIFY_STORE        optional, e.g. mycstores.myshopify.com  } turn on order checking against Shopify:
+ *   SHOPIFY_CLIENT_ID    Dev Dashboard app (dev.shopify.com) with   } the server swaps the ID + secret for a
+ *   SHOPIFY_CLIENT_SECRET  read_orders, installed on the store    } 24-hour token and renews it itself
+ *   SHOPIFY_TOKEN        or instead: an older admin-made app's shpat_… token
  *   SHOPIFY_API_VERSION  optional, default below
  */
 const crypto = require('node:crypto');
@@ -242,18 +244,43 @@ module.exports = function createApi({ store, env = process.env, fetch = globalTh
   /* ================= Shopify (optional) ================= */
   // null when Shopify is not set up, {found:false} when the order does not exist,
   // or {found:true, name, phones[], email, customer, cancelled, created, lines[]}.
+  const shopDomain = () => {
+    const d = String(env.SHOPIFY_STORE || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '').toLowerCase();
+    return !d ? '' : d.includes('.') ? d : d + '.myshopify.com';
+  };
+  const shopifyReady = () => !!(shopDomain() && (env.SHOPIFY_TOKEN || (env.SHOPIFY_CLIENT_ID && env.SHOPIFY_CLIENT_SECRET)));
+  // Dev Dashboard apps: client credentials grant → token valid 24 h; kept and renewed 5 minutes early.
+  let shopTok = null, shopTokP = null;
+  async function shopifyToken(fresh) {
+    if (env.SHOPIFY_TOKEN) return env.SHOPIFY_TOKEN;
+    if (!fresh && shopTok && shopTok.until > Date.now()) return shopTok.value;
+    if (!shopTokP) shopTokP = (async () => {
+      const res = await fetch('https://' + shopDomain() + '/admin/oauth/access_token', {
+        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+        body: new URLSearchParams({ grant_type: 'client_credentials', client_id: env.SHOPIFY_CLIENT_ID, client_secret: env.SHOPIFY_CLIENT_SECRET }).toString(),
+        signal: AbortSignal.timeout(10000)
+      });
+      let j = {}; try { j = await res.json(); } catch (e) { /* not JSON */ }
+      if (res.status !== 200 || !j.access_token) throw new Error('Shopify token HTTP ' + res.status + (j.error ? ' ' + String(j.error).slice(0, 80) : ''));
+      shopTok = { value: j.access_token, until: Date.now() + Math.max(60, (+j.expires_in || 86399) - 300) * 1000 };
+      return shopTok.value;
+    })().finally(() => { shopTokP = null; });
+    return shopTokP;
+  }
+
   async function shopifyOrder(order) {
-    const store_ = String(env.SHOPIFY_STORE || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-    const token = env.SHOPIFY_TOKEN;
-    if (!store_ || !token) return null;
+    const store_ = shopDomain();
+    if (!shopifyReady()) return null;
     const ver = env.SHOPIFY_API_VERSION || SHOPIFY_API_VERSION;
     const query = 'query($q:String!){orders(first:5,query:$q){nodes{name createdAt cancelledAt email phone ' +
       'customer{firstName lastName defaultPhoneNumber{phoneNumber} defaultEmailAddress{emailAddress}} ' +
       'shippingAddress{phone name} billingAddress{phone} lineItems(first:30){nodes{title variantTitle quantity}}}}}';
-    const res = await fetch('https://' + store_ + '/admin/api/' + ver + '/graphql.json', {
+    const ask = async token => fetch('https://' + store_ + '/admin/api/' + ver + '/graphql.json', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': token },
       body: JSON.stringify({ query, variables: { q: 'name:' + order } }), signal: AbortSignal.timeout(10000)
     });
+    let res = await ask(await shopifyToken(false));
+    if (res.status === 401 && !env.SHOPIFY_TOKEN) res = await ask(await shopifyToken(true));   // token ended early
     if (res.status !== 200) throw new Error('Shopify HTTP ' + res.status);
     const j = await res.json();
     if (j.errors) throw new Error('Shopify: ' + JSON.stringify(j.errors).slice(0, 200));
@@ -419,7 +446,7 @@ module.exports = function createApi({ store, env = process.env, fetch = globalTh
     async adminGetPrefs(ctx, key) {
       await checkAdmin(key);
       const p = await prefs();
-      p.shopify = !!(env.SHOPIFY_STORE && env.SHOPIFY_TOKEN);
+      p.shopify = shopifyReady();
       p.mail = mailReady();
       p.mailQuota = null;
       return p;

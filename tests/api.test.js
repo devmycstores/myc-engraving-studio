@@ -170,6 +170,35 @@ function suite(name, newStore) {
     assert.equal((await call('adminList', KEY)).find(x => x.order === '8008').shopify.verified, false);
   });
 
+  test(name + ': Shopify Dev Dashboard app (client ID + secret)', async () => {
+    let tokenCalls = 0, reject = 0;
+    const node = { name: '#7300', createdAt: '2026-12-01T10:00:00Z', cancelledAt: null, email: '', phone: '+18687771234',
+      customer: null, shippingAddress: null, billingAddress: null, lineItems: { nodes: [] } };
+    const { call, fetches } = makeEnv({ env: { SHOPIFY_STORE: 'mycstores', SHOPIFY_CLIENT_ID: 'cid', SHOPIFY_CLIENT_SECRET: 'csecret' },
+      shopify: async (url, o) => {
+        if (url.endsWith('/admin/oauth/access_token')) {
+          tokenCalls++;
+          const b = new URLSearchParams(o.body);
+          assert.equal(b.get('grant_type'), 'client_credentials');
+          assert.equal(b.get('client_id'), 'cid');
+          assert.equal(b.get('client_secret'), 'csecret');
+          return { status: 200, json: async () => ({ access_token: 'tok' + tokenCalls, expires_in: 86399, scope: 'read_orders' }) };
+        }
+        if (reject && o.headers['X-Shopify-Access-Token'] === 'tok1') { reject--; return { status: 401, json: async () => ({}) }; }
+        return { status: 200, json: async () => ({ data: { orders: { nodes: [{ ...node, name: '#' + JSON.parse(o.body).variables.q.slice(5) }] } } }) };
+      } }, await newStore());
+    assert.equal((await call('adminGetPrefs', KEY)).shopify, true);
+    await call('openSession', '7300', '868 777 1234');
+    await call('openSession', '7301', '868 777 1234');
+    assert.equal(tokenCalls, 1, 'token is kept, not fetched for every order');
+    assert.equal(fetches.find(f => f.url.endsWith('/access_token')).url, 'https://mycstores.myshopify.com/admin/oauth/access_token');
+    assert.equal(fetches.filter(f => f.url.endsWith('graphql.json')).pop().o.headers['X-Shopify-Access-Token'], 'tok1');
+    reject = 1;
+    assert.equal((await call('openSession', '7302', '868 777 1234')).status, 'Draft');
+    assert.equal(tokenCalls, 2, 'a rejected token is renewed once');
+    assert.equal((await call('adminList', KEY)).find(x => x.order === '7302').shopify.verified, true);
+  });
+
   test(name + ': two saves at once do not lose an order', async () => {
     const { call } = makeEnv({}, await newStore());
     const r = await Promise.all([call('openSession', '9100', '8685550123', 'A'), call('openSession', '9100', '8685550123', 'B')]);

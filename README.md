@@ -18,4 +18,4 @@ Runs on [Render](https://render.com): a Node.js server with a Postgres database;
 
 Setup, emails, Shopify order check, security and updates: see [SETUP.md](SETUP.md).
 
-Never commit secrets (admin code, Resend key, Shopify token): they belong in Render → Environment only. This repository is public.
+Never commit secrets (admin code, Resend key, Shopify client secret): they belong in Render → Environment only. This repository is public.

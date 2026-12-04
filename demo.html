@@ -761,7 +761,7 @@ document.querySelector('.atabs').addEventListener('click',e=>{const b=e.target.c
 $('#t-save').onclick=saveTplAdmin;
 async function loadPrefs(){try{const p=await call('adminGetPrefs',A.key);$('#p-to').value=p.notifyEmail||'';$('#p-cust').checked=p.emailCustomers!==false;
   $('#p-st').textContent=p.mail===false?'Emails are off until RESEND_API_KEY and MAIL_FROM are set in Render.':'';
-  $('#p-shop').innerHTML=p.shopify?'<b>On.</b> New order numbers are checked against your Shopify orders, and the phone number must match the order.':'<b>Off.</b> Any order number can be started. To check orders against Shopify, add SHOPIFY_STORE and SHOPIFY_TOKEN in Render → your service → Environment (see SETUP.md).'}
+  $('#p-shop').innerHTML=p.shopify?'<b>On.</b> New order numbers are checked against your Shopify orders, and the phone number must match the order.':'<b>Off.</b> Any order number can be started. To check orders against Shopify, add SHOPIFY_STORE, SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET in Render → your service → Environment (see SETUP.md).'}
   catch(e){$('#p-err').textContent=e.message}}
 $('#f-prefs').addEventListener('submit',async e=>{e.preventDefault();$('#p-err').textContent='';const b=$('#p-go');b.disabled=true;
   try{await call('adminSavePrefs',A.key,{notifyEmail:$('#p-to').value,emailCustomers:$('#p-cust').checked});toast('Saved');loadPrefs()}catch(x){$('#p-err').textContent=x.message}finally{b.disabled=false}});

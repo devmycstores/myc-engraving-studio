@@ -42,13 +42,22 @@ Until the domain is verified, emails are not sent (everything else works).
 ## 4. Optional: check orders against Shopify
 With this on, a customer can only start a design for an order that really exists in your Shopify store (not cancelled), and the phone number must match the order. The admin panel then shows ✓ and the order's line items.
 
-1. Shopify admin → **Settings → Apps and sales channels → Develop apps** → **Create an app** (name: Engraving portal).
-2. **Configure Admin API scopes** → tick **read_orders** (and **read_customers**) → **Save** → **Install app**.
-3. Copy the **Admin API access token** (starts with `shpat_`). Shopify shows it once.
-4. Render → **Environment**, add `SHOPIFY_STORE` = `your-store.myshopify.com` and `SHOPIFY_TOKEN` = the token → **Save, rebuild and deploy**.
-5. Admin → **Settings** now shows "Shopify order check: On".
+1. Go to **dev.shopify.com** (Dev Dashboard), signed in as the store owner → **Apps → Create app** → name it "Engraving portal".
+2. In the app's **Versions** (Configuration), set **Admin API scopes**: `read_orders` and `read_customers`. Leave the app URL as it is (nothing loads inside Shopify). **Release** the version.
+3. **Home → Install app** → pick your store → **Install**.
+4. **Settings** → copy the **Client ID** and **Client secret**.
+5. Render → your service → **Environment**, add:
+   - `SHOPIFY_STORE` = `your-store.myshopify.com` (Shopify admin → Settings → Domains; or the `abc123` in `admin.shopify.com/store/abc123`)
+   - `SHOPIFY_CLIENT_ID` = the Client ID
+   - `SHOPIFY_CLIENT_SECRET` = the Client secret
+   → **Save, rebuild and deploy**. The server gets a 24-hour Shopify token by itself and renews it.
+6. Admin → **Settings** now shows "Shopify order check: On". Start a test order with a real order number and its phone: the admin list should show ✓ Matches Shopify order.
 
-If Shopify is down, customers can still start (the order is marked "could not check" for you to look at). Never share the token.
+If the check says "could not check … Shopify token HTTP 400 … shop_not_permitted", the app and the store are not in the same Shopify organization: in the Dev Dashboard check that the store is listed under the same organization as the app.
+
+Older apps made in Shopify admin (Develop apps) still work: set `SHOPIFY_TOKEN` = their `shpat_…` token instead of the client ID and secret.
+
+If Shopify is down, customers can still start (the order is marked "could not check" for you to look at). Never share the client secret or token.
 
 ## 5. Your links
 - Customer link: `https://engrave.mycstores.com/?order=1452` (the order number is pre-filled)

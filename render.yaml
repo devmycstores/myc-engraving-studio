@@ -28,7 +28,8 @@ services:
       # Add later in Render → Environment if you use them:
       #   PUBLIC_URL     https://engrave.mycstores.com
       #   SHOPIFY_STORE  mycstores.myshopify.com
-      #   SHOPIFY_TOKEN  shpat_…
+      #   SHOPIFY_CLIENT_ID      from the Dev Dashboard app (dev.shopify.com)
+      #   SHOPIFY_CLIENT_SECRET  from the Dev Dashboard app
 
 databases:
   - name: myc-engraving-db
